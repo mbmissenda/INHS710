@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evidence extraction workbook</title>
+<meta name="description" content="INHS 710 Module 3: extract the same core details from each clinical trial and knowledge keeper source, then download a Word or PDF file to upload to Canvas.">
+<style>
+:root{--maroon:#7a0019;--navy:#203864;--teal:#003f3f;--blue:#497cbd;--ink:#1d1d1f;--mute:#5a5f6a;--line:#d5d9e0;--bg:#f6f7f9;--pan:#fff;--soft:#eef3fa;--warn:#a4161a;--ok:#2f6f4f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif}
+h1,h2,h3{line-height:1.15;margin:0;color:var(--navy)}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{width:100%;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;min-height:42px}
+textarea{min-height:64px;resize:vertical}
+input[type=checkbox],input[type=radio]{width:18px;height:18px;min-height:0;accent-color:var(--navy);margin:0;flex:none}
+button{min-height:42px;padding:0 14px;border-radius:6px;border:1px solid var(--line);background:#fff;font-weight:600;cursor:pointer}
+button:hover{border-color:var(--navy)}
+button.pri{background:var(--navy);border-color:var(--navy);color:#fff}
+button.mar{background:var(--maroon);border-color:var(--maroon);color:#fff}
+button.ghost{background:transparent;border-color:transparent;color:var(--mute)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
+header.top{background:var(--navy);color:#fff;padding:22px 0 18px;border-top:6px solid var(--maroon)}
+header.top h1{color:#fff;font-size:clamp(24px,3.5vw,34px)}
+header.top p{margin:6px 0 0;color:#d9e2f2;max-width:62ch}
+.save{font-size:14px;color:#c9d4ea;margin-top:10px}
+section.block{background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:18px;margin:18px 0}
+section.block>h2{font-size:21px;margin-bottom:4px}
+.hint{color:var(--mute);font-size:14px;margin:2px 0 12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.full{grid-column:1/-1}
+@media(max-width:640px){.grid{grid-template-columns:1fr}}
+label.f{display:block;font-weight:600;font-size:14.5px;color:var(--navy)}
+label.f>input,label.f>select,label.f>textarea{margin-top:4px;font-weight:400;color:var(--ink)}
+.p{display:block;font-weight:400;color:var(--mute);font-size:13.5px;margin-top:1px}
+.cnt{display:block;text-align:right;font-size:12.5px;color:var(--mute);font-weight:400;margin-top:2px}
+.cnt.over{color:var(--warn);font-weight:700}
+.addbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.src{border:1px solid var(--line);border-radius:10px;margin:12px 0;background:#fff;overflow:hidden}
+.src>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--soft)}
+.src>summary::-webkit-details-marker{display:none}
+.src[data-kind=kk]>summary{background:#f4fbfa}
+.badge{flex:none;font-weight:700;color:#fff;background:var(--navy);border-radius:999px;padding:2px 10px;font-size:14px}
+.src[data-kind=kk] .badge{background:var(--teal)}
+.stitle{flex:1;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.done{flex:none;font-size:13px;color:var(--mute)}
+.done.full-ok{color:var(--ok);font-weight:700}
+.chev{flex:none;color:var(--mute);transition:transform .15s}
+.src[open] .chev{transform:rotate(90deg)}
+.sbody{padding:14px}
+fieldset{border:0;border-top:1px solid var(--line);margin:14px 0 0;padding:12px 0 0}
+legend{font-weight:700;color:var(--maroon);padding:0 6px 0 0;font-size:15.5px}
+.checks{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:6px}
+.checks label{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--ink);font-weight:400;cursor:pointer}
+.sfoot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;border-top:1px solid var(--line);margin-top:16px;padding-top:12px}
+.armed{background:var(--warn)!important;color:#fff!important;border-color:var(--warn)!important}
+.empty{color:var(--mute);margin:6px 0}
+.exp{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.status{margin-top:10px;font-size:14px;color:var(--mute)}
+.missing{margin:10px 0 0;padding-left:20px;font-size:14px;color:var(--warn)}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:8px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;max-width:calc(100vw - 32px);z-index:5}
+#toast.on{opacity:1}
+#report{display:none}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{
+  body{background:#fff}
+  #app,#toast{display:none!important}
+  #report{display:block;font:11pt/1.4 Calibri,Arial,sans-serif;color:#000}
+  #report h1{font-size:18pt;color:#203864}
+  #report h2{font-size:14pt;color:#7a0019;margin-top:14pt;page-break-after:avoid}
+  #report table{width:100%;border-collapse:collapse;margin:6pt 0 10pt;page-break-inside:auto}
+  #report td,#report th{border:1px solid #999;padding:4pt 6pt;vertical-align:top;text-align:left}
+  #report th{width:32%;background:#eef3fa}
+  #report tr{page-break-inside:avoid}
+  #report .note{font-size:9pt;color:#444}
+}
+</style>
+</head>
+<body>
+<div id="app">
+<header class="top">
+  <div class="wrap">
+    <h1>Evidence extraction workbook</h1>
+    <p>INHS 710 · Module 3. Record the same core details from each source, in your own words. Module 4 uses this to appraise and decide; Week 7 uses it to synthesize.</p>
+    <div class="save" id="saveState">Your work saves in this browser as you type.</div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="block" aria-labelledby="h-me">
+    <h2 id="h-me">You and your question</h2>
+    <p class="hint">Copy these from Module 2. Every source below is judged against this population.</p>
+    <div class="grid">
+      <label class="f">Your name<input id="m_name" autocomplete="name"></label>
+      <label class="f">Date<input id="m_date" type="date"></label>
+      <label class="f full">Patient-centered research question<textarea id="m_pcrq"></textarea></label>
+      <label class="f">Who<span class="p">Age, culture, language, identity, socioeconomic context</span><textarea id="m_who"></textarea></label>
+      <label class="f">Where<span class="p">Setting, access to care, community resources</span><textarea id="m_where"></textarea></label>
+      <label class="f">Condition<span class="p">Severity, stage, common comorbidities</span><textarea id="m_cond"></textarea></label>
+      <label class="f">What matters most to them<span class="p">Priorities, values, goals of care</span><textarea id="m_matters"></textarea></label>
+      <label class="f full">Safety considerations<span class="p">Medications, pregnancy, age, other risks common in this population</span><textarea id="m_safety"></textarea></label>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="h-src">
+    <h2 id="h-src">Your sources</h2>
+    <p class="hint">Plan for 3–4 clinical trials (minimum 3) and 1–2 knowledge keeper sources. Each source gets an ID you will cite in Module 4 and Week 7.</p>
+    <div class="addbar">
+      <label class="f" style="flex:1 1 260px">Source type<select id="newType"></select></label>
+      <button class="pri" id="addSrc" style="align-self:flex-end">Add source</button>
+    </div>
+    <div id="sources"></div>
+  </section>
+
+  <section class="block" aria-labelledby="h-exp">
+    <h2 id="h-exp">Download and submit</h2>
+    <p class="hint">Download a Word file or save as PDF, then upload it to the Module 3 assignment in Canvas. Save a work file if you want to continue on another computer.</p>
+    <div class="exp">
+      <button class="mar" id="dlDocx">Download Word file</button>
+      <button class="pri" id="dlPdf">Print or save as PDF</button>
+      <button id="dlJson">Save work file</button>
+      <button id="ldJson">Open work file</button>
+      <input type="file" id="ldFile" accept=".json,application/json" hidden>
+      <button class="ghost" id="clearAll">Start over</button>
+    </div>
+    <ul class="missing" id="missing"></ul>
+    <p class="status">If the download buttons do nothing inside Canvas, <a href="#" id="newTab" target="_blank" rel="noopener">open this workbook in its own tab</a>. Your saved work will be there.</p>
+  </section>
+</main>
+</div>
+
+<div id="report" aria-hidden="true"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/docx@7.8.2/build/index.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='inhs710-m3-extraction-v1';
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+function flash(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(flash.h);flash.h=setTimeout(()=>t.classList.remove('on'),2600)}
+
+const TYPES=[
+ {id:'trial',label:'Clinical trial',kind:'res'},
+ {id:'sr',label:'Systematic review or meta-analysis',kind:'res'},
+ {id:'obs',label:'Observational study (cohort, cross-sectional, case-control)',kind:'res'},
+ {id:'qual',label:'Qualitative study',kind:'res'},
+ {id:'kk',label:'Knowledge keeper source',kind:'kk'}];
+const TL=Object.fromEntries(TYPES.map(t=>[t.id,t.label]));
+const SAFE=['Lab or biomarker monitoring','Practitioner-monitored adverse events','Self-reported adverse events','Not measured or not reported'];
+const KKFORM=['Ethnobotanical research','Classical text in translation','Materia medica','Recorded teaching','Practitioner conversation','Other'];
+
+/* Field specs: [key, label, prompt, limit, types(optional array), kind] kind: t=textarea, i=input, s=select, c=checks, r=radio */
+const has=(t,list)=>!list||list.includes(t);
+function fields(type){
+  const R=type!=='kk';
+  const L={
+    who: type==='sr'?'Participants across included studies':'Who was studied',
+    intv: type==='obs'?'Exposure':type==='qual'?'Experience or practice explored':'Intervention',
+    comp: type==='obs'?'Comparison group':'Comparator'};
+  const G=[];
+  G.push({leg:'Source',f:[
+    ['cite','Citation (APA)','Full reference. For knowledge keepers, use the Lorisia MacLeod templates.',600,null,'t'],
+    ['link','Link (optional)','DOI or URL',300,null,'i']]});
+  if(R){
+    G.push({leg:'Design and purpose',f:[
+      ['design','Design and purpose','Trial or review type, the question it asked, and whether it tested efficacy, feasibility or real-world effectiveness.',350,null,'t'],
+      ['evidence','Evidence base','Studies identified, included, and in the meta-analysis.',250,['sr'],'t']]});
+    G.push({leg:L.who,f:[
+      ['n','Number analyzed','Actual participants analyzed, not the planned sample.',120,null,'i'],
+      ['age','Age','Mean or range.',120,null,'i'],
+      ['gender','Gender distribution','',150,null,'i'],
+      ['setting','Setting and country','',200,null,'i'],
+      ['traits','Other characteristics','Culture, language, socioeconomic context, condition and severity.',350,null,'t'],
+      ['excl','Who was excluded','Exclusion criteria, in your own words. These matter for safety in Module 4.',500,null,'t']]});
+    G.push({leg:L.intv,f:[
+      ['modality','Modality or approach','',250,null,'t'],
+      ['dose','Dose or intensity','',150,['trial','sr','obs'],'i'],
+      ['freq','Frequency','',150,['trial','sr','obs'],'i'],
+      ['dur','Duration','',150,['trial','sr','obs'],'i'],
+      ['deliv','Delivery and context','Who delivered it, where, preparation, adherence.',300,['trial','sr','obs'],'t'],
+      ['comp',L.comp,'Placebo, usual care, attention control or active treatment; dose, frequency and duration if relevant.',300,['trial','sr','obs'],'t']]});
+    G.push({leg:'Outcomes and results',f:[
+      ['subj',type==='qual'?'Data collected':'Subjective outcomes',type==='qual'?'Interviews, focus groups, observation.':'What was measured by self-report, and why it matters clinically.',300,null,'t'],
+      ['obj','Objective outcomes','Labs, biomarkers, clinician-measured outcomes.',300,['trial','sr','obs'],'t'],
+      ['finding',type==='qual'?'Key themes, in your own words':'Main finding, in your own words','One or two sentences. Do not paste the abstract.',350,null,'t'],
+      ['nums','Key numbers','p-values, effect sizes, confidence intervals, I² — with what each refers to.',350,['trial','sr','obs'],'t'],
+      ['hetero','Heterogeneity and risk of bias','As the reviewers reported them.',300,['sr'],'t'],
+      ['dir','Direction of effect','',0,['trial','sr','obs'],'r',['Helps','No clear effect','Harms','Mixed']]]});
+    G.push({leg:'Safety',f:[
+      ['safem','How safety was measured','Check all that apply.',0,null,'c',SAFE],
+      ['ae','Adverse events reported, mild ones included','Name each event and how often. Write "none reported" only if the study looked. If it did not measure safety, say so — in Module 4 you will look for another source.',400,null,'t']]});
+    G.push({leg:'Limitations',f:[
+      ['lim','Limitations the authors report','',400,null,'t']]});
+  }else{
+    G.push({leg:'Knowledge and its keepers',f:[
+      ['kform','Form of source','',0,null,'s',KKFORM],
+      ['holder','Tradition and knowledge holder','Who holds this knowledge? Lineage? Is it presented by its keepers or secondhand?',350,null,'t'],
+      ['context','Context and length of use','Where, by whom, and for how long it has been used.',300,null,'t']]});
+    G.push({leg:'How it is used',f:[
+      ['use','Indications','What the tradition uses it for.',300,null,'t'],
+      ['prep','Part used and preparation','',250,null,'t'],
+      ['kdose','Dose, frequency and duration','',250,null,'t'],
+      ['kwho','Who receives it, and how it is matched to the person','',300,null,'t']]});
+    G.push({leg:'Safety',f:[
+      ['caut','Cautions and contraindications in the tradition','Who should not receive it, signs to watch for, combinations to avoid.',400,null,'t']]});
+    G.push({leg:'Compared with the trials',f:[
+      ['vs','How does traditional use compare with how the trials used it?','Preparation, dose, part used, duration, who receives it. Note where trials depart from tradition.',400,null,'t'],
+      ['perm','Permission and attribution','How the knowledge is credited, and whether it is shared with permission.',250,null,'t']]});
+  }
+  G.push({leg:'Fit with my population',f:[
+    ['fit','Does this source include or center my population?','',0,null,'r',['Yes','Partly','No']],
+    ['fitwhy','How','Who is represented, and who is missing.',250,null,'t'],
+    ['prac','Practitioner note','One or two sentences: what a practitioner needs to know from this source.',300,null,'t']]});
+  return G.map(g=>({leg:g.leg,f:g.f.filter(x=>has(type,x[4]))}));
+}
+const REQ=['cite','design','n','excl','modality','finding','safem','ae','fit','holder','use','prep','caut','vs'];
+
+/* ---------- state ---------- */
+let S={me:{},sources:[]};
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&Array.isArray(d.sources))S=d}catch(e){}}
+let saveT;
+function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S));$('#saveState').textContent='Saved in this browser at '+new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})+'.'}catch(e){$('#saveState').textContent='This browser is not saving your work. Use "Save work file" before you leave.'}},300)}
+function nextId(kind){const pre=kind==='kk'?'K':'E';let n=1;while(S.sources.some(s=>s.id===pre+n))n++;return pre+n}
+
+/* ---------- render ---------- */
+$('#newType').innerHTML=TYPES.map(t=>`<option value="${t.id}">${esc(t.label)}</option>`).join('');
+const ME=['m_name','m_date','m_pcrq','m_who','m_where','m_cond','m_matters','m_safety'];
+function fillMe(){ME.forEach(k=>{$('#'+k).value=S.me[k]||''});if(!S.me.m_date)$('#m_date').value=today()}
+ME.forEach(k=>$('#'+k).addEventListener('input',e=>{S.me[k]=e.target.value;save()}));
+
+function fieldHTML(s,[k,label,prompt,limit,,kind,opts]){
+  const id=`f_${s.uid}_${k}`,v=s.v[k];
+  const pr=prompt?`<span class="p">${esc(prompt)}</span>`:'';
+  const cnt=limit?`<span class="cnt" data-cnt="${id}" data-lim="${limit}"></span>`:'';
+  const wide=kind==='t'||kind==='c'||kind==='r'?' full':'';
+  if(kind==='t')return `<label class="f${wide}" for="${id}">${esc(label)}${pr}<textarea id="${id}" data-k="${k}" rows="${limit>350?4:2}">${esc(v||'')}</textarea>${cnt}</label>`;
+  if(kind==='i')return `<label class="f${wide}" for="${id}">${esc(label)}${pr}<input id="${id}" data-k="${k}" value="${esc(v||'')}">${cnt}</label>`;
+  if(kind==='s')return `<label class="f${wide}" for="${id}">${esc(label)}${pr}<select id="${id}" data-k="${k}"><option value="">Choose…</option>${opts.map(o=>`<option${o===v?' selected':''}>${esc(o)}</option>`).join('')}</select></label>`;
+  if(kind==='c'){const set=Array.isArray(v)?v:[];return `<div class="f${wide}"><span class="f" style="display:block;font-weight:600;font-size:14.5px;color:var(--navy)">${esc(label)}</span>${pr}<div class="checks">${opts.map((o,i)=>`<label><input type="checkbox" data-k="${k}" data-o="${esc(o)}" id="${id}_${i}"${set.includes(o)?' checked':''}> ${esc(o)}</label>`).join('')}</div></div>`}
+  if(kind==='r')return `<div class="f${wide}"><span class="f" style="display:block;font-weight:600;font-size:14.5px;color:var(--navy)">${esc(label)}</span>${pr}<div class="checks" role="radiogroup" aria-label="${esc(label)}">${opts.map((o,i)=>`<label><input type="radio" name="${id}" data-k="${k}" value="${esc(o)}" id="${id}_${i}"${o===v?' checked':''}> ${esc(o)}</label>`).join('')}</div></div>`;
+  return '';
+}
+function progress(s){const all=fields(s.type).flatMap(g=>g.f).map(f=>f[0]).filter(k=>REQ.includes(k));const done=all.filter(k=>{const v=s.v[k];return Array.isArray(v)?v.length:String(v||'').trim()});return [done.length,all.length]}
+function shortCite(s){const c=(s.v.cite||'').trim();return c?c.slice(0,90):'New source — add the citation'}
+function srcHTML(s,open){
+  const [d,t]=progress(s);
+  return `<details class="src" data-uid="${s.uid}" data-kind="${s.type==='kk'?'kk':'res'}"${open?' open':''}>
+    <summary><span class="badge">${esc(s.id)}</span><span class="stitle">${esc(shortCite(s))}</span><span class="done${d===t?' full-ok':''}">${d}/${t} key fields</span><span class="chev" aria-hidden="true">›</span></summary>
+    <div class="sbody">
+      <p class="hint" style="margin-top:0">${esc(TL[s.type])}</p>
+      ${fields(s.type).map(g=>`<fieldset><legend>${esc(g.leg)}</legend><div class="grid">${g.f.map(f=>fieldHTML(s,f)).join('')}</div></fieldset>`).join('')}
+      <div class="sfoot"><button data-collapse>Done with ${esc(s.id)}</button><button class="ghost" data-del>Remove this source</button></div>
+    </div></details>`;
+}
+function renderSources(openUid){
+  const box=$('#sources');
+  box.innerHTML=S.sources.length?S.sources.map(s=>srcHTML(s,s.uid===openUid)).join(''):'<p class="empty">No sources yet. Choose a type and add your first source.</p>';
+  $$('#sources [data-cnt]').forEach(updCnt);
+}
+function updCnt(c){const el=document.getElementById(c.dataset.cnt);if(!el)return;const n=el.value.length,l=+c.dataset.lim;c.textContent=`${n}/${l}`;c.classList.toggle('over',n>l);if(n>l)c.textContent+=' — tighten this in your own words'}
+function updHead(s){const det=$(`#sources [data-uid="${s.uid}"]`);if(!det)return;const [d,t]=progress(s);const dn=det.querySelector('.done');dn.textContent=`${d}/${t} key fields`;dn.classList.toggle('full-ok',d===t);det.querySelector('.stitle').textContent=shortCite(s)}
+
+$('#sources').addEventListener('input',e=>{
+  const det=e.target.closest('.src');if(!det)return;const s=S.sources.find(x=>x.uid===det.dataset.uid);const k=e.target.dataset.k;if(!s||!k)return;
+  if(e.target.type==='checkbox'){const set=new Set(Array.isArray(s.v[k])?s.v[k]:[]);e.target.checked?set.add(e.target.dataset.o):set.delete(e.target.dataset.o);s.v[k]=[...set]}
+  else s.v[k]=e.target.value;
+  const c=det.querySelector(`[data-cnt="${e.target.id}"]`);if(c)updCnt(c);
+  updHead(s);save();
+});
+$('#sources').addEventListener('change',e=>{if(e.target.type==='radio'||e.target.tagName==='SELECT')e.target.dispatchEvent(new Event('input',{bubbles:true}))});
+let armT;
+$('#sources').addEventListener('click',e=>{
+  const det=e.target.closest('.src');if(!det)return;
+  if(e.target.closest('[data-collapse]')){det.open=false;det.scrollIntoView({block:'nearest'});return}
+  const b=e.target.closest('[data-del]');
+  if(b){if(!b.classList.contains('armed')){b.classList.add('armed');b.textContent='Click again to remove';clearTimeout(armT);armT=setTimeout(()=>{b.classList.remove('armed');b.textContent='Remove this source'},4000);return}
+    S.sources=S.sources.filter(x=>x.uid!==det.dataset.uid);save();renderSources();flash('Source removed')}
+});
+$('#addSrc').addEventListener('click',()=>{
+  const type=$('#newType').value,t=TYPES.find(x=>x.id===type);
+  const s={uid:Date.now().toString(36)+Math.random().toString(36).slice(2,6),id:nextId(t.kind),type,v:{}};
+  S.sources.push(s);save();renderSources(s.uid);
+  const det=$(`#sources [data-uid="${s.uid}"]`);det?.scrollIntoView({block:'start'});det?.querySelector('textarea')?.focus();
+});
+
+/* ---------- report data ---------- */
+const sortSrc=()=>[...S.sources].sort((a,b)=>(a.type==='kk')-(b.type==='kk')||a.id.localeCompare(b.id,undefined,{numeric:true}));
+function rows(s){const out=[];fields(s.type).forEach(g=>g.f.forEach(([k,label])=>{const v=s.v[k];const txt=Array.isArray(v)?v.join('; '):String(v||'').trim();out.push([g.leg===label?label:label,txt||'—'])}));return out}
+const meRows=()=>[['Research question',S.me.m_pcrq],['Who',S.me.m_who],['Where',S.me.m_where],['Condition',S.me.m_cond],['What matters most to them',S.me.m_matters],['Safety considerations',S.me.m_safety]].map(([a,b])=>[a,(b||'').trim()||'—']);
+function checkMissing(){const m=[];if(!S.sources.length)m.push('Add at least one source.');S.sources.forEach(s=>{const [d,t]=progress(s);if(d<t)m.push(`${s.id}: ${t-d} key field${t-d>1?'s':''} still empty.`);fields(s.type).flatMap(g=>g.f).forEach(([k,label,,lim])=>{if(lim&&String(s.v[k]||'').length>lim)m.push(`${s.id}: "${label}" is over its length guide.`)})});
+  const trials=S.sources.filter(s=>s.type==='trial').length,kk=S.sources.filter(s=>s.type==='kk').length;
+  if(trials<3)m.push(`You have ${trials} clinical trial${trials===1?'':'s'}; the minimum is 3.`);if(kk<1)m.push('Add at least one knowledge keeper source.');
+  $('#missing').innerHTML=m.map(x=>`<li>${esc(x)}</li>`).join('');return m}
+function fname(ext){const n=(S.me.m_name||'student').trim().replace(/[^\w-]+/g,'_');return `INHS710_Module3_Extraction_${n}.${ext}`}
+function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
+
+/* print / PDF */
+function buildReport(){
+  const tbl=r=>`<table>${r.map(([a,b])=>`<tr><th>${esc(a)}</th><td>${esc(b).replace(/\n/g,'<br>')}</td></tr>`).join('')}</table>`;
+  $('#report').innerHTML=`<h1>INHS 710 · Module 3 Evidence Extraction</h1><p>${esc(S.me.m_name||'')} · ${esc(S.me.m_date||today())}</p><h2>Target population and question</h2>${tbl(meRows())}`+
+    sortSrc().map(s=>`<h2>${esc(s.id)} · ${esc(TL[s.type])}</h2>${tbl(rows(s))}`).join('')+`<p class="note">Created with the INHS 710 evidence extraction workbook.</p>`;
+}
+$('#dlPdf').addEventListener('click',()=>{checkMissing();buildReport();try{window.print()}catch(e){flash('Printing is blocked here. Open the workbook in its own tab.')}});
+addEventListener('beforeprint',buildReport);
+
+/* Word */
+async function makeDocx(){
+  const D=window.docx;
+  const cell=(t,head)=>new D.TableCell({width:{size:head?32:68,type:D.WidthType.PERCENTAGE},shading:head?{fill:'EEF3FA'}:undefined,children:String(t).split('\n').map(line=>new D.Paragraph({children:[new D.TextRun({text:line,bold:!!head,size:21})]}))});
+  const table=r=>new D.Table({width:{size:100,type:D.WidthType.PERCENTAGE},rows:r.map(([a,b])=>new D.TableRow({cantSplit:true,children:[cell(a,true),cell(b,false)]}))});
+  const kids=[new D.Paragraph({heading:D.HeadingLevel.HEADING_1,children:[new D.TextRun('INHS 710 · Module 3 Evidence Extraction')]}),
+    new D.Paragraph({children:[new D.TextRun(`${S.me.m_name||''} · ${S.me.m_date||today()}`)]}),
+    new D.Paragraph({heading:D.HeadingLevel.HEADING_2,children:[new D.TextRun('Target population and question')]}),table(meRows())];
+  sortSrc().forEach(s=>{kids.push(new D.Paragraph({heading:D.HeadingLevel.HEADING_2,spacing:{before:300},children:[new D.TextRun(`${s.id} · ${TL[s.type]}`)]}),table(rows(s)))});
+  const doc=new D.Document({styles:{default:{document:{run:{font:'Calibri'}}}},sections:[{children:kids}]});
+  return D.Packer.toBlob(doc);
+}
+function makeDocFallback(){buildReport();const html=`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:4pt;vertical-align:top;text-align:left}th{width:32%;background:#eef3fa}h1{color:#203864}h2{color:#7a0019}</style></head><body>${$('#report').innerHTML}</body></html>`;return new Blob(['\ufeff',html],{type:'application/msword'})}
+$('#dlDocx').addEventListener('click',async()=>{
+  checkMissing();
+  try{if(window.docx){download(await makeDocx(),fname('docx'));flash('Word file downloaded')}else{download(makeDocFallback(),fname('doc'));flash('Word file downloaded')}}
+  catch(e){try{download(makeDocFallback(),fname('doc'));flash('Word file downloaded')}catch(e2){flash('Download blocked here. Open the workbook in its own tab.')}}
+});
+
+/* work file */
+$('#dlJson').addEventListener('click',()=>{download(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}),fname('json'));flash('Work file saved')});
+$('#ldJson').addEventListener('click',()=>$('#ldFile').click());
+$('#ldFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d||!Array.isArray(d.sources))throw 0;S={me:d.me||{},sources:d.sources.filter(s=>s&&s.uid&&s.type&&TL[s.type]).map(s=>({uid:String(s.uid),id:String(s.id),type:s.type,v:s.v||{}}))};fillMe();renderSources();save();flash('Work file opened')}catch(err){flash('That file could not be opened')}e.target.value=''});
+let clrT;
+$('#clearAll').addEventListener('click',e=>{const b=e.currentTarget;if(!b.classList.contains('armed')){b.classList.add('armed');b.textContent='Click again to erase everything';clearTimeout(clrT);clrT=setTimeout(()=>{b.classList.remove('armed');b.textContent='Start over'},4000);return}
+  b.classList.remove('armed');b.textContent='Start over';S={me:{},sources:[]};fillMe();renderSources();save();flash('Cleared')});
+
+addEventListener('pagehide',()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}});
+$('#newTab').href=location.href.split('#')[0];
+load();fillMe();renderSources();
+}
+</script>
+</body>
+</html>
