@@ -171,7 +171,7 @@ function fields(type){
       ['design','Design and purpose','Trial or review type, the question it asked, and whether it tested efficacy, feasibility or real-world effectiveness.',350,null,'t'],
       ['evidence','Evidence base','Studies identified, included, and in the meta-analysis.',250,['sr'],'t']]});
     G.push({leg:L.who,f:[
-      ['n','Number analyzed','Actual participants analyzed, not the planned sample.',120,null,'i'],
+      (type==='sr'?['n','Total participants','Across the studies included in the analysis.',150,null,'i']:['n','Number randomized, number analyzed, and attrition','Attrition = (number randomized − number analyzed) ÷ number randomized. Example: 60 randomized, 52 analyzed = 13% attrition.',200,null,'t']),
       ['age','Age','Mean or range.',120,null,'i'],
       ['gender','Gender distribution','',150,null,'i'],
       ['setting','Setting and country','',200,null,'i'],
@@ -188,7 +188,7 @@ function fields(type){
       ['subj',type==='qual'?'Data collected':'Subjective outcomes',type==='qual'?'Interviews, focus groups, observation.':'What was measured by self-report, and why it matters clinically.',300,null,'t'],
       ['obj','Objective outcomes','Labs, biomarkers, clinician-measured outcomes.',300,['trial','sr','obs'],'t'],
       ['finding',type==='qual'?'Key themes, in your own words':'Main finding, in your own words','One or two sentences. Do not paste the abstract.',350,null,'t'],
-      ['nums','Key numbers','p-values, effect sizes, confidence intervals, I² — with what each refers to.',350,['trial','sr','obs'],'t'],
+      ['nums','Key findings: the 5 most important outcomes','Report the five outcome findings that matter most for your population. Lead with clinical significance (how much people changed, effect size, minimal clinically important difference, how many improved), then statistical significance (p-value, confidence interval, I² for reviews). For each scale, look up its published minimal clinically important difference (MCID) and say whether the change meets it. Up to 400 words.',1500,['trial','sr','obs'],'t'],
       ['hetero','Heterogeneity and risk of bias','As the reviewers reported them.',300,['sr'],'t'],
       ['dir','Direction of effect','',0,['trial','sr','obs'],'r',['Helps','No clear effect','Harms','Mixed']]]});
     G.push({leg:'Safety',f:[
@@ -218,7 +218,10 @@ function fields(type){
     ['prac','Practitioner note','One or two sentences: what a practitioner needs to know from this source.',300,null,'t']]});
   return G.map(g=>({leg:g.leg,f:g.f.filter(x=>has(type,x[4]))}));
 }
-const REQ=['cite','design','n','excl','modality','finding','safem','ae','fit','holder','use','prep','caut','vs'];
+const WL={nums:400};
+const wc=t=>(String(t||'').trim().match(/\S+/g)||[]).length;
+const PH={nums:'1. Outcome: …\n   Clinical meaning: how much it changed, and whether that meets the published MCID\n   Statistics: p-value, confidence interval\n2. Outcome: …\n3. Outcome: …\n4. Outcome: …\n5. Outcome: …'};
+const REQ=['cite','design','n','excl','modality','finding','nums','safem','ae','fit','holder','use','prep','caut','vs'];
 
 /* ---------- state ---------- */
 let S={me:{},sources:[]};
@@ -236,9 +239,9 @@ ME.forEach(k=>$('#'+k).addEventListener('input',e=>{S.me[k]=e.target.value;save(
 function fieldHTML(s,[k,label,prompt,limit,,kind,opts]){
   const id=`f_${s.uid}_${k}`,v=s.v[k];
   const pr=prompt?`<span class="p">${esc(prompt)}</span>`:'';
-  const cnt=limit?`<span class="cnt" data-cnt="${id}" data-lim="${limit}"></span>`:'';
+  const cnt=limit?`<span class="cnt" data-cnt="${id}" data-lim="${WL[k]||limit}"${WL[k]?' data-unit="w"':''}></span>`:'';
   const wide=kind==='t'||kind==='c'||kind==='r'?' full':'';
-  if(kind==='t')return `<label class="f${wide}" for="${id}">${esc(label)}${pr}<textarea id="${id}" data-k="${k}" rows="${limit>350?4:2}">${esc(v||'')}</textarea>${cnt}</label>`;
+  if(kind==='t')return `<label class="f${wide}" for="${id}">${esc(label)}${pr}<textarea id="${id}" data-k="${k}" rows="${limit>800?12:limit>350?4:2}"${PH[k]?` placeholder="${esc(PH[k])}"`:''}>${esc(v||'')}</textarea>${cnt}</label>`;
   if(kind==='i')return `<label class="f${wide}" for="${id}">${esc(label)}${pr}<input id="${id}" data-k="${k}" value="${esc(v||'')}">${cnt}</label>`;
   if(kind==='s')return `<label class="f${wide}" for="${id}">${esc(label)}${pr}<select id="${id}" data-k="${k}"><option value="">Choose…</option>${opts.map(o=>`<option${o===v?' selected':''}>${esc(o)}</option>`).join('')}</select></label>`;
   if(kind==='c'){const set=Array.isArray(v)?v:[];return `<div class="f${wide}"><span class="f" style="display:block;font-weight:600;font-size:14.5px;color:var(--navy)">${esc(label)}</span>${pr}<div class="checks">${opts.map((o,i)=>`<label><input type="checkbox" data-k="${k}" data-o="${esc(o)}" id="${id}_${i}"${set.includes(o)?' checked':''}> ${esc(o)}</label>`).join('')}</div></div>`}
@@ -262,7 +265,7 @@ function renderSources(openUid){
   box.innerHTML=S.sources.length?S.sources.map(s=>srcHTML(s,s.uid===openUid)).join(''):'<p class="empty">No sources yet. Choose a type and add your first source.</p>';
   $$('#sources [data-cnt]').forEach(updCnt);
 }
-function updCnt(c){const el=document.getElementById(c.dataset.cnt);if(!el)return;const n=el.value.length,l=+c.dataset.lim;c.textContent=`${n}/${l}`;c.classList.toggle('over',n>l);if(n>l)c.textContent+=' — tighten this in your own words'}
+function updCnt(c){const el=document.getElementById(c.dataset.cnt);if(!el)return;const w=c.dataset.unit==='w',n=w?wc(el.value):el.value.length,l=+c.dataset.lim;c.textContent=`${n}/${l}${w?' words':''}`;c.classList.toggle('over',n>l);if(n>l)c.textContent+=' — tighten this in your own words'}
 function updHead(s){const det=$(`#sources [data-uid="${s.uid}"]`);if(!det)return;const [d,t]=progress(s);const dn=det.querySelector('.done');dn.textContent=`${d}/${t} key fields`;dn.classList.toggle('full-ok',d===t);det.querySelector('.stitle').textContent=shortCite(s)}
 
 $('#sources').addEventListener('input',e=>{
@@ -292,7 +295,7 @@ $('#addSrc').addEventListener('click',()=>{
 const sortSrc=()=>[...S.sources].sort((a,b)=>(a.type==='kk')-(b.type==='kk')||a.id.localeCompare(b.id,undefined,{numeric:true}));
 function rows(s){const out=[];fields(s.type).forEach(g=>g.f.forEach(([k,label])=>{const v=s.v[k];const txt=Array.isArray(v)?v.join('; '):String(v||'').trim();out.push([g.leg===label?label:label,txt||'—'])}));return out}
 const meRows=()=>[['Research question',S.me.m_pcrq],['Who',S.me.m_who],['Where',S.me.m_where],['Condition',S.me.m_cond],['What matters most to them',S.me.m_matters],['Safety considerations',S.me.m_safety]].map(([a,b])=>[a,(b||'').trim()||'—']);
-function checkMissing(){const m=[];if(!S.sources.length)m.push('Add at least one source.');S.sources.forEach(s=>{const [d,t]=progress(s);if(d<t)m.push(`${s.id}: ${t-d} key field${t-d>1?'s':''} still empty.`);fields(s.type).flatMap(g=>g.f).forEach(([k,label,,lim])=>{if(lim&&String(s.v[k]||'').length>lim)m.push(`${s.id}: "${label}" is over its length guide.`)})});
+function checkMissing(){const m=[];if(!S.sources.length)m.push('Add at least one source.');S.sources.forEach(s=>{const [d,t]=progress(s);if(d<t)m.push(`${s.id}: ${t-d} key field${t-d>1?'s':''} still empty.`);fields(s.type).flatMap(g=>g.f).forEach(([k,label,,lim])=>{if(lim&&(WL[k]?wc(s.v[k])>WL[k]:String(s.v[k]||'').length>lim))m.push(`${s.id}: "${label}" is over its length guide.`)})});
   const trials=S.sources.filter(s=>s.type==='trial').length,kk=S.sources.filter(s=>s.type==='kk').length;
   if(trials<3)m.push(`You have ${trials} clinical trial${trials===1?'':'s'}; the minimum is 3.`);if(kk<1)m.push('Add at least one knowledge keeper source.');
   $('#missing').innerHTML=m.map(x=>`<li>${esc(x)}</li>`).join('');return m}
