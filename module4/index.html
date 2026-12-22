@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evidence-to-Decision workbook</title>
+<meta name="description" content="INHS 710 Module 4 Week 6: appraise each source, work through six decision points to a Next-Step Action, and download a Word or PDF file to upload to Canvas.">
+<style>
+:root{--maroon:#7a0019;--navy:#203864;--teal:#003f3f;--blue:#497cbd;--gold:#f4b400;--ink:#1d1d1f;--mute:#5a5f6a;--line:#d5d9e0;--bg:#f6f7f9;--pan:#fff;--soft:#eef3fa;--warn:#a4161a;--ok:#2f6f4f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif}
+h1,h2,h3{line-height:1.15;margin:0;color:var(--navy)}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{width:100%;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;min-height:42px}
+textarea{min-height:60px;resize:vertical}
+input[type=radio],input[type=checkbox]{width:18px;height:18px;min-height:0;accent-color:var(--navy);margin:0;flex:none}
+button{min-height:42px;padding:0 14px;border-radius:6px;border:1px solid var(--line);background:#fff;font-weight:600;cursor:pointer}
+button:hover{border-color:var(--navy)}
+button.pri{background:var(--navy);border-color:var(--navy);color:#fff}
+button.mar{background:var(--maroon);border-color:var(--maroon);color:#fff}
+button.ghost{background:transparent;border-color:transparent;color:var(--mute)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
+header.top{background:var(--navy);color:#fff;padding:22px 0 18px;border-top:6px solid var(--maroon)}
+header.top h1{color:#fff;font-size:clamp(24px,3.5vw,34px)}
+header.top p{margin:6px 0 0;color:#d9e2f2;max-width:66ch}
+.steps{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.steps a{color:#fff;text-decoration:none;border:1px solid #5a6f9c;border-radius:999px;padding:4px 12px;font-size:14px}
+.steps a:hover{background:#2c4a80}
+.save{font-size:14px;color:#c9d4ea;margin-top:10px}
+section.block{background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:18px;margin:18px 0;scroll-margin-top:12px}
+section.block>h2{font-size:21px;margin-bottom:4px}
+.hint{color:var(--mute);font-size:14px;margin:2px 0 12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.full{grid-column:1/-1}
+@media(max-width:640px){.grid{grid-template-columns:1fr}}
+label.f,.f{display:block;font-weight:600;font-size:14.5px;color:var(--navy)}
+label.f>input,label.f>select,label.f>textarea{margin-top:4px;font-weight:400;color:var(--ink)}
+.p{display:block;font-weight:400;color:var(--mute);font-size:13.5px;margin-top:1px}
+.opts{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:6px}
+.opts label{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--ink);font-weight:400;cursor:pointer}
+.lens{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.3fr) minmax(0,1.6fr);gap:8px;align-items:center;border-top:1px solid var(--line);padding:8px 0}
+.lens b{color:var(--navy);font-size:14.5px}.lens small{display:block;color:var(--mute);font-size:13px;font-weight:400}
+.lens .opts{margin:0;gap:4px 12px}
+@media(max-width:700px){.lens{grid-template-columns:1fr}}
+.src{border:1px solid var(--line);border-radius:10px;margin:12px 0;background:#fff;overflow:hidden}
+.src>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--soft)}
+.src>summary::-webkit-details-marker{display:none}
+.src[data-kind=kk]>summary{background:#f4fbfa}
+.badge{flex:none;font-weight:700;color:#fff;background:var(--navy);border-radius:999px;padding:2px 10px;font-size:14px}
+.src[data-kind=kk] .badge{background:var(--teal)}
+.stitle{flex:1;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vtag{flex:none;font-size:13px;color:var(--mute)}
+.vtag.set{color:var(--ok);font-weight:700}
+.chev{flex:none;color:var(--mute);transition:transform .15s}
+.src[open] .chev{transform:rotate(90deg)}
+.sbody{padding:14px}
+fieldset{border:0;border-top:1px solid var(--line);margin:14px 0 0;padding:12px 0 0}
+legend{font-weight:700;color:var(--maroon);padding:0 6px 0 0;font-size:15.5px}
+.m3{background:#fafbfd;border:1px dashed var(--line);border-radius:8px;padding:10px 12px}
+.sfoot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;border-top:1px solid var(--line);margin-top:16px;padding-top:12px}
+.armed{background:var(--warn)!important;color:#fff!important;border-color:var(--warn)!important}
+.empty{color:var(--mute);margin:6px 0}
+.addbar{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}
+.dp{border-left:6px solid var(--navy);background:#f7fbff;border-radius:0 8px 8px 0;padding:12px 14px;margin:14px 0}
+.dp h3{font-size:17px;margin-bottom:6px}
+.dp .auto{background:#fff;border:1px solid var(--line);border-radius:6px;padding:8px 10px;margin:8px 0;font-size:15px}
+.result{border:2px solid var(--maroon);border-radius:10px;padding:16px;background:#fff7f8;margin-top:16px}
+.result h3{color:var(--maroon);font-size:19px}
+.result .act{font-size:24px;font-weight:700;color:var(--navy);margin:6px 0}
+.result ul{margin:8px 0 0;padding-left:20px}
+.cond{display:none}.cond.on{display:block}
+.cnt{display:block;text-align:right;font-size:12.5px;color:var(--mute);font-weight:400;margin-top:2px}
+.cnt.over{color:var(--warn);font-weight:700}
+.exp{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.missing{margin:10px 0 0;padding-left:20px;font-size:14px;color:var(--warn)}
+.status{margin-top:10px;font-size:14px;color:var(--mute)}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:8px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;max-width:calc(100vw - 32px);z-index:5}
+#toast.on{opacity:1}
+#report{display:none}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{
+  body{background:#fff}#app,#toast{display:none!important}
+  #report{display:block;font:11pt/1.4 Calibri,Arial,sans-serif;color:#000}
+  #report h1{font-size:18pt;color:#203864}#report h2{font-size:14pt;color:#7a0019;margin-top:14pt;page-break-after:avoid}
+  #report h3{font-size:12pt;color:#203864;margin-top:10pt}
+  #report table{width:100%;border-collapse:collapse;margin:6pt 0 10pt}
+  #report td,#report th{border:1px solid #999;padding:4pt 6pt;vertical-align:top;text-align:left}
+  #report th{width:34%;background:#eef3fa}#report tr{page-break-inside:avoid}
+  #report .box{border:2px solid #7a0019;padding:8pt;margin:8pt 0}
+}
+</style>
+</head>
+<body>
+<div id="app">
+<header class="top">
+  <div class="wrap">
+    <h1>Evidence-to-Decision workbook</h1>
+    <p>INHS 710 · Module 4, Week 6. Appraise each source, then work through six decision points to a Next-Step Action. Everyone moves forward; this decides how.</p>
+    <nav class="steps" aria-label="Sections"><a href="#s-start">1 Start</a><a href="#s-cards">2 Appraise</a><a href="#s-decide">3 Decide</a><a href="#s-submit">4 Submit</a></nav>
+    <div class="save" id="saveState">Your work saves in this browser as you type.</div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="block" id="s-start" aria-labelledby="h-start">
+    <h2 id="h-start">1. Start from your Module 3 extraction</h2>
+    <p class="hint">Bring in your target population and source list. If you used the Module 3 workbook in this browser, import it with one click; otherwise open the Module 3 work file you saved, or add sources by hand below.</p>
+    <div class="exp"><button class="pri" id="impLocal">Import from Module 3 in this browser</button><button id="impFile">Open Module 3 work file</button><input type="file" id="impFileIn" accept=".json,application/json" hidden></div>
+    <div class="grid" style="margin-top:14px">
+      <label class="f">Your name<input id="g_name" autocomplete="name"></label>
+      <label class="f">Date<input id="g_date" type="date"></label>
+      <label class="f full">Patient-centered research question<textarea id="g_pcrq"></textarea></label>
+      <label class="f">Who<span class="p">Age, culture, language, identity, socioeconomic context</span><textarea id="g_who"></textarea></label>
+      <label class="f">Where<span class="p">Setting, access to care, community resources</span><textarea id="g_where"></textarea></label>
+      <label class="f">Condition<span class="p">Severity, stage, comorbidities</span><textarea id="g_cond"></textarea></label>
+      <label class="f">What matters most to them<textarea id="g_matters"></textarea></label>
+      <label class="f full">Safety considerations<span class="p">Medications, pregnancy, age, other risks common in this population</span><textarea id="g_safety"></textarea></label>
+    </div>
+  </section>
+
+  <section class="block" id="s-cards" aria-labelledby="h-cards">
+    <h2 id="h-cards">2. Appraise each source</h2>
+    <p class="hint">One appraisal card per source. Use the appraisal tool you learned in RSCH-601 or INHS-610 alongside the card, and record its result. Appraisal decides how strong a source is; the trust map decides whether it applies to your population.</p>
+    <div class="addbar">
+      <label class="f" style="flex:1 1 240px">Add a source by hand<select id="newType"></select></label>
+      <button id="addSrc">Add source</button>
+    </div>
+    <div id="cards"></div>
+  </section>
+
+  <section class="block" id="s-decide" aria-labelledby="h-dec">
+    <h2 id="h-dec">3. Decide how to move forward</h2>
+    <p class="hint">Six decision points. The workbook fills in what it can from your cards; you answer the rest and explain why. Most CIH evidence is Low or Moderate certainty, and that is expected.</p>
+    <div id="decide"></div>
+  </section>
+
+  <section class="block" id="s-submit" aria-labelledby="h-sub">
+    <h2 id="h-sub">4. Before you submit</h2>
+    <p class="hint">These go in the same file you upload to Canvas.</p>
+    <div class="grid">
+      <label class="f full">Improvement 1 from your Module 3 feedback<span class="p">What you changed, and how you will carry it into your final project.</span><textarea id="x_imp1"></textarea></label>
+      <label class="f full">Improvement 2<textarea id="x_imp2"></textarea></label>
+      <label class="f full">Improvement 3<textarea id="x_imp3"></textarea></label>
+      <label class="f">Process reflection question<select id="x_rq"><option value="">Choose one…</option><option>Verify</option><option>Reject</option><option>Doubt</option><option>Voice</option><option>Weakness</option></select></label>
+      <div></div>
+      <label class="f full">Process reflection (100–200 words)<span class="p" id="rqText">Pick a question to see its prompt.</span><textarea id="x_refl" rows="6"></textarea><span class="cnt" id="reflCnt"></span></label>
+      <div class="f full">AI transparency statement<div class="opts" role="radiogroup" aria-label="AI use"><label><input type="radio" name="x_ai" value="AI was NOT used in the creation or editing of this submission"> AI was not used</label><label><input type="radio" name="x_ai" value="AI was used in the creation of this submission"> AI was used</label></div></div>
+      <label class="f">AI tool and version<input id="x_aitool" placeholder="e.g. Claude Opus 5.5, Grammarly"></label>
+      <label class="f">How you used it, and what you kept or changed<textarea id="x_aihow"></textarea></label>
+    </div>
+    <div class="exp" style="margin-top:16px">
+      <button class="mar" id="dlDocx">Download Word file</button>
+      <button class="pri" id="dlPdf">Print or save as PDF</button>
+      <button id="dlJson">Save work file</button>
+      <button id="ldJson">Open work file</button>
+      <input type="file" id="ldFile" accept=".json,application/json" hidden>
+      <button class="ghost" id="clearAll">Start over</button>
+    </div>
+    <ul class="missing" id="missing"></ul>
+    <p class="status">If the download buttons do nothing inside Canvas, <a href="#" id="newTab" target="_blank" rel="noopener">open this workbook in its own tab</a>. Your saved work will be there.</p>
+  </section>
+</main>
+</div>
+<div id="report" aria-hidden="true"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/docx@7.8.2/build/index.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const wc=t=>(String(t||'').trim().match(/\S+/g)||[]).length;
+function flash(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(flash.h);flash.h=setTimeout(()=>t.classList.remove('on'),2600)}
+const KEY='inhs710-m4-etd-v1',M3KEY='inhs710-m3-extraction-v1';
+
+const TYPES={trial:'Clinical trial',sr:'Systematic review or meta-analysis',obs:'Observational study',qual:'Qualitative study',kk:'Knowledge keeper source'};
+const TOOLS={
+ trial:['JBI checklist for randomized controlled trials','Cochrane Risk of Bias 2 (RoB 2)','CASP randomised controlled trial checklist','SIGN checklist for controlled trials','Other'],
+ sr:['JBI checklist for systematic reviews','AMSTAR 2','CASP systematic review checklist','SIGN checklist for systematic reviews','Other'],
+ obs:['JBI checklist (cohort, cross-sectional or case-control)','Newcastle-Ottawa Scale','CASP cohort or case-control checklist','SIGN checklist for cohort or case-control studies','Other'],
+ qual:['JBI checklist for qualitative research','CASP qualitative checklist','Other'],
+ kk:['Course knowledge keeper questions (below)','Other']};
+const PROMPTS={
+ trial:[['q1','Were the groups comparable at the start?','Yes / Unclear / No, because…'],['q2','Who knew who received what, and could that knowledge shift the outcomes measured?',''],['q3','Who dropped out, and were they different from those who stayed?','Use the attrition you calculated in Module 3.'],['q4','What was the comparison, and what does it mean for the claims?','"Compared to ___, this means ___."']],
+ obs:[['q1','"This design can tell me ___ but not ___."','Association vs. cause.'],['q2','What else could explain the association, and did the authors account for it?',''],['q3','How were exposure and outcome measured, and how could that distort results?','Self-report? One point in time? Recall of past exposure?'],['q4','Who responded or was selected, and who is missing?','For case-control: did cases and controls come from the same source population?']],
+ sr:[['q1','Where did the reviewers search, and in which languages? Whose knowledge might that miss?',''],['q2','How did the reviewers rate the quality of the included studies?',''],['q3','Were the included studies similar enough to combine?','Populations, interventions, outcomes, heterogeneity.'],['q4','Do the included studies\' populations resemble mine?','Check the table of included studies.']],
+ qual:[['q1','Whose voices are included, and how were participants recruited?',''],['q2','Do the researchers name their own position, assumptions or relationship to participants?',''],['q3','Are findings grounded in participants\' own words?',''],['q4','"This context resembles or differs from my population\'s in ___."','Transferability, not generalizability.']],
+ kk:[['q1','Who holds this knowledge, and is it presented by its keepers or secondhand?',''],['q2','In what context, and for how long, has it been used?',''],['q3','Where does it agree or disagree with the trials?','Preparation, part used, dose, duration, who receives it.'],['q4','Is it shared with permission and attribution, or does it risk appropriation?','']]};
+const LENSES=[['who','Who','Age, culture, language, identity, socioeconomic context'],['where','Where','Setting, access, health system, community resources'],['cond','Condition','Severity, stage, comorbidities'],['deliv','What was delivered','Feasible, affordable, acceptable for my population?'],['meas','What was measured','Do these outcomes matter to my population?'],['excl','Who was excluded','Does an exclusion raise a safety concern for my population?']];
+const SAFE=['Clear','Caution','Unknown','Avoid for some'];
+const SAFEDESC={Clear:'measured well, no group to avoid','Caution':'reported events or excluded groups that need monitoring','Unknown':'not measured in the studies, and no other source found','Avoid for some':'a group within my population should not receive it'};
+const FACT=[['c_feas','Feasibility'],['c_access','Access and cost'],['c_accept','Acceptability and cultural fit'],['c_equity','Equity'],['c_ipc','Interprofessional partners and scope of practice']];
+const RQ={Verify:'Quote one claim you checked against a source other than AI or your own draft. Before you checked, how sure were you? Name the source, what it said, and whether your claim held up. If it didn\u2019t fully hold, what did you change?',Reject:'Name one suggestion (from AI, a source, a peer, or your earlier draft) that you rejected or heavily changed. What was it, what did you do instead, and why was the change needed for your work to be accurate?',Doubt:'Describe one moment you doubted something you were given. What made you doubt it, how did you check, and what did you conclude?',Voice:'Show one sentence before and after you changed it because it didn\u2019t reflect what you actually think. What does the new version say that the old one didn\u2019t?',Weakness:'With 48 more hours, what one specific weakness would you go back and correct (not add)? Point to where it is and say how you\u2019d know it was fixed.'};
+const ACTIONS=['Implement and monitor','Adapt and pilot','Develop a study concept'];
+
+/* ---------- state ---------- */
+let S={g:{},src:[],d:{},x:{}};
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&Array.isArray(d.src))S={g:d.g||{},src:d.src,d:d.d||{},x:d.x||{}}}catch(e){}}
+let sT;function save(){clearTimeout(sT);sT=setTimeout(saveNow,300)}
+function saveNow(){try{localStorage.setItem(KEY,JSON.stringify(S));$('#saveState').textContent='Saved in this browser at '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+'.'}catch(e){$('#saveState').textContent='This browser is not saving your work. Use "Save work file" before you leave.'}}
+addEventListener('pagehide',saveNow);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const isRes=s=>s.type!=='kk';
+
+/* ---------- import from Module 3 ---------- */
+function importM3(d){
+  if(!d||!Array.isArray(d.sources))throw 0;
+  const me=d.me||{},map={m_name:'g_name',m_pcrq:'g_pcrq',m_who:'g_who',m_where:'g_where',m_cond:'g_cond',m_matters:'g_matters',m_safety:'g_safety'};
+  Object.entries(map).forEach(([a,b])=>{if(me[a]&&!S.g[b])S.g[b]=String(me[a])});
+  let added=0;
+  d.sources.forEach(s=>{if(!s||!TYPES[s.type])return;const v=s.v||{};const id=String(s.id||'');
+    const ex=S.src.find(x=>x.id===id);
+    const m3={cite:v.cite||'',n:v.n||'',excl:v.excl||'',safem:Array.isArray(v.safem)?v.safem.join('; '):(v.safem||''),ae:v.ae||'',dir:v.dir||'',finding:v.finding||'',caut:v.caut||'',vs:v.vs||''};
+    Object.keys(m3).forEach(k=>m3[k]=String(m3[k]));
+    if(ex){ex.m3={...m3,...Object.fromEntries(Object.entries(ex.m3||{}).filter(([,x])=>x))};}
+    else{S.src.push({uid:uid(),id:id||nextId(s.type),type:s.type,m3,a:{}});added++}});
+  return added;
+}
+function nextId(type){const pre=type==='kk'?'K':'E';let n=1;while(S.src.some(s=>s.id===pre+n))n++;return pre+n}
+$('#impLocal').addEventListener('click',()=>{try{const d=JSON.parse(localStorage.getItem(M3KEY)||'null');if(!d){flash('No Module 3 work found in this browser. Open your work file instead.');return}const n=importM3(d);afterImport(n)}catch(e){flash('Module 3 work could not be read here')}});
+$('#impFile').addEventListener('click',()=>$('#impFileIn').click());
+$('#impFileIn').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const n=importM3(JSON.parse(await f.text()));afterImport(n)}catch(err){flash('That file is not a Module 3 work file')}e.target.value=''});
+function afterImport(n){fillG();renderCards();renderDecide();save();flash(n?`Imported ${n} source${n>1?'s':''}`:'Module 3 details updated')}
+
+/* ---------- general fields ---------- */
+const G=['g_name','g_date','g_pcrq','g_who','g_where','g_cond','g_matters','g_safety'];
+function fillG(){G.forEach(k=>$('#'+k).value=S.g[k]||'');if(!S.g.g_date)$('#g_date').value=today()}
+G.forEach(k=>$('#'+k).addEventListener('input',e=>{S.g[k]=e.target.value;save()}));
+const X=['x_imp1','x_imp2','x_imp3','x_rq','x_refl','x_aitool','x_aihow'];
+function fillX(){X.forEach(k=>$('#'+k).value=S.x[k]||'');$$('[name=x_ai]').forEach(r=>r.checked=r.value===S.x.x_ai);rq();reflCnt()}
+X.forEach(k=>$('#'+k).addEventListener('input',e=>{S.x[k]=e.target.value;if(k==='x_rq')rq();if(k==='x_refl')reflCnt();save()}));
+$$('[name=x_ai]').forEach(r=>r.addEventListener('change',()=>{S.x.x_ai=r.value;save()}));
+function rq(){$('#rqText').textContent=RQ[S.x.x_rq]||'Pick a question to see its prompt.'}
+function reflCnt(){const n=wc(S.x.x_refl);const c=$('#reflCnt');c.textContent=`${n} words`;c.classList.toggle('over',n>0&&(n<100||n>200))}
+
+/* ---------- cards ---------- */
+$('#newType').innerHTML=Object.entries(TYPES).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('');
+$('#addSrc').addEventListener('click',()=>{const t=$('#newType').value;const s={uid:uid(),id:nextId(t),type:t,m3:{},a:{}};S.src.push(s);save();renderCards(s.uid);renderDecide();$(`[data-uid="${s.uid}"]`)?.scrollIntoView({block:'start'})});
+const ta=(s,k,label,prompt,rows=2,src='a')=>`<label class="f full">${esc(label)}${prompt?`<span class="p">${esc(prompt)}</span>`:''}<textarea data-s="${src}" data-k="${k}" rows="${rows}">${esc((src==='m3'?s.m3:s.a)[k]||'')}</textarea></label>`;
+const radio=(s,k,label,opts,prompt)=>`<div class="f full">${esc(label)}${prompt?`<span class="p">${esc(prompt)}</span>`:''}<div class="opts" role="radiogroup" aria-label="${esc(label)}">${opts.map(o=>`<label><input type="radio" name="${s.uid}_${k}" data-s="a" data-k="${k}" value="${esc(o)}"${s.a[k]===o?' checked':''}> ${esc(o)}</label>`).join('')}</div></div>`;
+function cardHTML(s,open){
+  const kk=s.type==='kk',a=s.a,m=s.m3||{};
+  const cite=(m.cite||'').trim();
+  const m3box=kk?`<div class="m3 full"><div class="grid">${ta(s,'cite','Citation','',2,'m3')}${ta(s,'caut','Cautions and contraindications in the tradition (from Module 3)','',2,'m3')}${ta(s,'vs','How traditional use compares with the trials (from Module 3)','',2,'m3')}</div></div>`
+   :`<div class="m3 full"><div class="grid">${ta(s,'cite','Citation','',2,'m3')}${ta(s,'n','Randomized, analyzed and attrition (from Module 3)','',2,'m3')}${ta(s,'excl','Who was excluded (from Module 3)','',2,'m3')}${ta(s,'safem','How safety was measured (from Module 3)','',1,'m3')}${ta(s,'ae','Adverse events reported (from Module 3)','',2,'m3')}${ta(s,'finding','Main finding (from Module 3)','',2,'m3')}</div></div>`;
+  return `<details class="src" data-uid="${s.uid}" data-kind="${kk?'kk':'res'}"${open?' open':''}>
+  <summary><span class="badge">${esc(s.id)}</span><span class="stitle">${esc(cite?cite.slice(0,90):'Add the citation')}</span><span class="vtag${a.verdict?' set':''}">${esc(a.verdict||'No verdict yet')}</span><span class="chev" aria-hidden="true">›</span></summary>
+  <div class="sbody"><p class="hint" style="margin-top:0">${esc(TYPES[s.type])}. Details carried over from Module 3 are editable.</p>
+  ${m3box}
+  <fieldset><legend>Appraisal tool</legend><div class="grid">
+    <label class="f">Tool you used<select data-s="a" data-k="tool"><option value="">Choose…</option>${TOOLS[s.type].map(o=>`<option${a.tool===o?' selected':''}>${esc(o)}</option>`).join('')}</select></label>
+    <label class="f">If other, name it<input data-s="a" data-k="toolOther" value="${esc(a.toolOther||'')}"></label>
+    ${ta(s,'toolRes','What did the tool show?','Overall rating or score, and the items that raised concerns. Example: "JBI RCT: 9 of 13 yes; unclear allocation concealment; 27% attrition."',3)}
+  </div></fieldset>
+  <fieldset><legend>${kk?'Knowledge keeper questions':'Design-specific questions'}</legend><div class="grid">
+    ${PROMPTS[s.type].map(([k,l,p])=>ta(s,k,l,p)).join('')}
+    ${ta(s,'practice',kk?'"In practice, this knowledge suggests ___."':'"In practice, this effect would ___."','')}
+    ${kk||s.type==='qual'?'':radio(s,'mcid','Did the key outcomes meet their published minimal clinically important difference (MCID)?',['All key outcomes','Some','None','No published MCID found'])+ta(s,'mcidNote','Which outcomes, and the MCID values you found','',2)}
+    ${radio(s,'quality',kk?'How well grounded is this knowledge?':'Overall credibility',kk?['Well grounded','Partly grounded','Thinly grounded']:['Strong','Moderate','Limited'])}
+    ${ta(s,'qualityWhy','Because…','One sentence, anchored to your tool results and answers above.')}
+  </div></fieldset>
+  <fieldset><legend>Safety</legend><div class="grid">
+    ${ta(s,'exclSpectrum','Excluded groups that overlap your population, and where each falls','For each: proceed, proceed with caution (monitoring, dose or delivery changes, referral), or avoid. Example: "Insulin users: caution. Pregnancy: avoid."',3)}
+    ${kk?'':ta(s,'otherAE','If safety was not measured or reported: what other source did you check for known adverse events?','A safety review, monograph, adverse-event reports, or practitioner or traditional knowledge, and what it said.',2)}
+    ${radio(s,'safety','Safety for my population, from this source',SAFE)}
+  </div></fieldset>
+  <fieldset><legend>Population trust map</legend>
+    <p class="hint" style="margin:0 0 4px">Compare this source with your target population, lens by lens.</p>
+    ${LENSES.map(([k,l,p])=>`<div class="lens"><div><b>${esc(l)}</b><small>${esc(p)}</small></div><div class="opts" role="radiogroup" aria-label="${esc(l)}">${['Close','Partial','Distant'].map(o=>`<label><input type="radio" name="${s.uid}_L_${k}" data-s="a" data-k="L_${k}" value="${o}"${a['L_'+k]===o?' checked':''}> ${o}</label>`).join('')}</div><input data-s="a" data-k="W_${k}" placeholder="Because…" aria-label="${esc(l)}: because" value="${esc(a['W_'+k]||'')}"></div>`).join('')}
+    <div class="grid" style="margin-top:10px">${ta(s,'differs','"This sample differs from my population in ___, which means ___."','')}${ta(s,'missingVoice','Whose voice is missing from this source, and how might that change what it means for your population?','')}</div>
+  </fieldset>
+  <fieldset><legend>Verdict</legend><div class="grid">
+    ${radio(s,'verdict','Does this source transfer to my population?',['Transfers','Transfers with adaptation',"Doesn't transfer"],'Transfers: most lenses Close, no safety concern. With adaptation: some Partial, but the core could apply if something changes. Doesn\'t transfer: key lenses Distant, or an exclusion raises a safety concern.')}
+    ${ta(s,'verdictWhy',a.verdict==='Transfers'?'"I can use this source to ___."':a.verdict==="Doesn't transfer"?'"This source doesn\'t apply because ___; the gap it reveals is ___."':'"To fit my population, I would adapt ___ by ___."','',2)}
+  </div></fieldset>
+  <div class="sfoot"><button data-collapse>Done with ${esc(s.id)}</button><button class="ghost" data-del>Remove this source</button></div>
+  </div></details>`;
+}
+const order=()=>[...S.src].sort((a,b)=>(a.type==='kk')-(b.type==='kk')||a.id.localeCompare(b.id,undefined,{numeric:true}));
+function renderCards(openUid){$('#cards').innerHTML=S.src.length?order().map(s=>cardHTML(s,s.uid===openUid)).join(''):'<p class="empty">No sources yet. Import your Module 3 work above, or add a source by hand.</p>'}
+function card(el){const d=el.closest('.src');return d?S.src.find(s=>s.uid===d.dataset.uid):null}
+const isChoice=t=>t.type==='radio'||t.tagName==='SELECT';
+$('#cards').addEventListener('input',e=>{if(!isChoice(e.target))onCard(e)});
+$('#cards').addEventListener('change',e=>{if(isChoice(e.target))onCard(e)});
+function onCard(e){const s=card(e.target);const k=e.target.dataset.k;if(!s||!k)return;(e.target.dataset.s==='m3'?(s.m3=s.m3||{}):s.a)[k]=e.target.value;
+  if(k==='cite'){e.target.closest('.src').querySelector('.stitle').textContent=(e.target.value.trim()||'Add the citation').slice(0,90)}
+  if(k==='verdict'){const y=scrollY;renderCards(s.uid);scrollTo(0,y);$(`[data-uid="${s.uid}"] [data-k=verdict]:checked`)?.focus()}
+  if(['quality','verdict','safety'].includes(k))renderDecide();save()}
+let armT;
+$('#cards').addEventListener('click',e=>{const s=card(e.target);if(!s)return;
+  if(e.target.closest('[data-collapse]')){const d=e.target.closest('.src');d.open=false;d.scrollIntoView({block:'nearest'});return}
+  const b=e.target.closest('[data-del]');if(!b)return;
+  if(!b.classList.contains('armed')){b.classList.add('armed');b.textContent='Click again to remove';clearTimeout(armT);armT=setTimeout(()=>{b.classList.remove('armed');b.textContent='Remove this source'},4000);return}
+  S.src=S.src.filter(x=>x.uid!==s.uid);save();renderCards();renderDecide();flash('Source removed')});
+
+/* ---------- decision logic ---------- */
+const RANK={'Clear':0,'Caution':1,'Unknown':2,'Avoid for some':3};
+function compute(){
+  const d=S.d,res=S.src.filter(isRes),kks=S.src.filter(s=>!isRes(s));
+  const usable=res.filter(s=>['Strong','Moderate'].includes(s.a.quality)&&['Transfers','Transfers with adaptation'].includes(s.a.verdict));
+  const strong=usable.some(s=>s.a.quality==='Strong'),fullT=usable.some(s=>s.a.verdict==='Transfers');
+  const cons=d.cons||'';
+  let cert='Low',why=[];
+  if(usable.length>=2&&strong&&cons==='Same direction'&&fullT){cert='High';why.push(`${usable.length} usable sources, at least one Strong, findings agree, at least one transfers without adaptation`)}
+  else if(usable.length>=1&&cons!=='Conflicting'){cert='Moderate';why.push(`${usable.length} usable source${usable.length>1?'s':''} (${usable.map(s=>s.id).join(', ')})${cons?`, findings ${cons.toLowerCase()}`:''}`)}
+  else{why.push(usable.length?'findings conflict':'no research source is both credible (Strong or Moderate) and transferable')}
+  const worst=S.src.map(s=>s.a.safety).filter(Boolean).sort((a,b)=>RANK[b]-RANK[a])[0]||'';
+  const safety=d.safety||'';
+  const barriers=FACT.filter(([k])=>d[k]==='Barrier').length;
+  const avoidCore=d.avoidCore==='Yes',avoidSome=safety==='Avoid for some';
+  const kkCarries=d.know==='Converge'&&d.ground==='Well grounded';
+  let act,reasons=[];
+  if(avoidCore){act='Develop a study concept';reasons.push('the core population falls in a group to avoid')}
+  else if(cons==='Conflicting'||usable.length===0){
+    if(kkCarries){act='Adapt and pilot';reasons.push('research is limited or conflicting, but knowledge keeper sources converge and are well grounded, so the pilot is co-designed with knowledge holders')}
+    else{act='Develop a study concept';reasons.push(usable.length?'research findings conflict':'no credible, transferable research source')}}
+  else if(['Moderate','High'].includes(cert)&&cons==='Same direction'&&!avoidSome&&barriers<=1){act='Implement and monitor';reasons.push(`${cert} certainty with findings that agree, no group to avoid, ${barriers} barrier${barriers===1?'':'s'}`)}
+  else{act='Adapt and pilot';reasons.push([cert==='Low'?'Low certainty':'',cons&&cons!=='Same direction'?'findings are '+cons.toLowerCase():'',barriers>=2?`${barriers} context barriers`:'',avoidSome?'a group within the population must be excluded':''].filter(Boolean).join('; ')||'certainty or context calls for a careful start')}
+  const adds=[];
+  if(safety==='Caution'||avoidSome)adds.push('Extra protections or screening: who is screened out or referred, what is monitored, and how patients are supported through adverse events, mild ones included.');
+  if(safety==='Unknown')adds.push('An adverse-event monitoring and patient-support plan, because safety is unknown.');
+  if(avoidSome&&d.avoidWho)adds.push(`Name who the project excludes and why: ${d.avoidWho}`);
+  if(d.voice==='No')adds.push('A community or patient input step before the project starts.');
+  if(act==='Adapt and pilot'&&kkCarries)adds.push('Co-design with knowledge holders or community members: a partnership plan, consent and attribution, and practice-based outcome tracking.');
+  const gaps={'Implement and monitor':'Implementation plan with outcome and adverse-event monitoring and a review point.','Adapt and pilot':'A small, time-limited pilot with named adaptations, and what would show it helps or harms.','Develop a study concept':'A one-page study concept (question, design type, population protections) and the IRB Gateway Form as the next step.'};
+  return {usable,cert,why,worst,act,reasons,adds,gaps:gaps[act],barriers,res,kks,kkCarries};
+}
+const dRadio=(k,label,opts,prompt)=>`<div class="f">${esc(label)}${prompt?`<span class="p">${esc(prompt)}</span>`:''}<div class="opts" role="radiogroup" aria-label="${esc(label)}">${opts.map(o=>`<label><input type="radio" name="d_${k}" data-d="${k}" value="${esc(o)}"${S.d[k]===o?' checked':''}> ${esc(o)}</label>`).join('')}</div></div>`;
+const dText=(k,label,prompt,rows=2)=>`<label class="f">${esc(label)}${prompt?`<span class="p">${esc(prompt)}</span>`:''}<textarea data-d="${k}" rows="${rows}">${esc(S.d[k]||'')}</textarea></label>`;
+function renderDecide(){
+  const c=compute(),d=S.d;
+  const dirs=c.res.map(s=>`${s.id}: ${s.m3?.dir||'direction not recorded'}`).join(' · ');
+  const kkq=c.kks.map(s=>`${s.id}: ${s.a.quality||'not rated'}`).join(' · ');
+  $('#decide').innerHTML=`
+  <div class="dp"><h3>1. Safety</h3>
+    <div class="auto">From your cards: most restrictive rating is <b>${esc(c.worst||'not yet rated')}</b>.</div>
+    ${dRadio('safety','Overall safety profile for my population',SAFE,'Clear: '+SAFEDESC.Clear+'. Caution: '+SAFEDESC.Caution+'. Unknown: '+SAFEDESC.Unknown+'. Avoid for some: '+SAFEDESC['Avoid for some']+'.')}
+    ${dText('safetyWhy','Because…','')}
+    <div class="cond${d.safety==='Unknown'?' on':''}">${dText('otherAE','Not measured is not the same as no harm. What other source of known adverse events did you check, and what did it say?','Unknown does not rule out implementing; it requires looking further and planning to monitor.')}</div>
+    <div class="cond${d.safety==='Avoid for some'?' on':''}">${dText('avoidWho','Who should not receive this, and why?','')}${dRadio('avoidCore','Is that group your core population?',['Yes','No'])}</div>
+  </div>
+  <div class="dp"><h3>2–3. Usable research and consistency</h3>
+    <div class="auto">Usable research sources (Strong or Moderate credibility <i>and</i> Transfers or Transfers with adaptation): <b>${c.usable.length?esc(c.usable.map(s=>s.id).join(', ')):'none yet'}</b>.<br>Direction from Module 3: ${esc(dirs||'no research sources yet')}</div>
+    ${dRadio('cons','Do the usable sources point the same way?',['Same direction','Mixed','Conflicting'])}
+    <div class="auto">Research certainty: <b>${c.cert}</b> — ${esc(c.why.join('; '))}. High is rare in CIH research; Low is the usual case and does not stop the project.</div>
+  </div>
+  <div class="dp"><h3>4. Other ways of knowing</h3>
+    <div class="auto">Knowledge keeper sources: ${esc(kkq||'none yet')}</div>
+    ${dRadio('know','What do your knowledge keeper sources say, compared with the research?',['Converge','Diverge','None found'])}
+    ${dRadio('ground','How well grounded are they overall?',['Well grounded','Partly grounded','Thinly grounded'])}
+    ${dText('knowWhy','Because…','Where they agree or disagree with the trials, including preparation, dose and who receives it.')}
+  </div>
+  <div class="dp"><h3>5. Population voice</h3>
+    ${dRadio('voice','Does your evidence include or center your population, and do the measured outcomes match what matters to them?',['Yes','Partly','No'],'A No adds a required community or patient input step.')}
+    ${dText('voiceWhy','Because…','')}
+  </div>
+  <div class="dp"><h3>6. Context: barriers and facilitators</h3>
+    ${FACT.map(([k,l])=>`<div class="lens"><div><b>${esc(l)}</b></div><div class="opts" role="radiogroup" aria-label="${esc(l)}">${['Facilitator','Neutral','Barrier'].map(o=>`<label><input type="radio" name="d_${k}" data-d="${k}" value="${o}"${d[k]===o?' checked':''}> ${o}</label>`).join('')}</div><input data-d="${k}_why" placeholder="Because…" aria-label="${esc(l)}: because" value="${esc(d[k+'_why']||'')}"></div>`).join('')}
+  </div>
+  <div class="result" id="result">
+    <h3>Suggested way forward</h3>
+    <div class="act">${esc(c.act)}</div>
+    <div>Because ${esc(c.reasons.join('; '))}.</div>
+    <div style="margin-top:12px">${dRadio('choice','Your Next-Step Action',ACTIONS,'You may choose differently from the suggestion; if you do, explain why.')}</div>
+    <div class="cond${d.choice&&d.choice!==c.act?' on':''}">${dText('override','Why you chose a different way forward','Professional judgment counts; anchor it to your appraisal.',3)}</div>
+    <p style="margin:12px 0 0"><b>Your final project must include:</b></p>
+    <ul><li>${esc(({'Implement and monitor':'Implementation plan with outcome and adverse-event monitoring and a review point.','Adapt and pilot':'A small, time-limited pilot with named adaptations, and what would show it helps or harms.','Develop a study concept':'A one-page study concept (question, design type, population protections) and the IRB Gateway Form as the next step.'})[d.choice||c.act])}</li>${c.adds.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+  </div>`;
+}
+$('#decide').addEventListener('input',e=>{if(!isChoice(e.target))onDec(e)});
+$('#decide').addEventListener('change',e=>{if(isChoice(e.target))onDec(e)});
+function onDec(e){const k=e.target.dataset.d;if(!k)return;S.d[k]=e.target.value;save();
+  if(e.target.type==='radio'){const y=scrollY;renderDecide();scrollTo(0,y);$(`#decide [name="d_${k}"][value="${CSS.escape(e.target.value)}"]`)?.focus()}}
+
+/* ---------- output ---------- */
+const val=v=>String(v||'').trim()||'—';
+function sections(){
+  const c=compute(),d=S.d,out=[];
+  out.push({h:'Target population and question',rows:[['Research question',S.g.g_pcrq],['Who',S.g.g_who],['Where',S.g.g_where],['Condition',S.g.g_cond],['What matters most to them',S.g.g_matters],['Safety considerations',S.g.g_safety]]});
+  out.push({h:'Next-Step Action',box:true,rows:[['Suggested way forward',c.act+' — because '+c.reasons.join('; ')],['Chosen Next-Step Action',d.choice||'Not chosen yet'],...(d.choice&&d.choice!==c.act?[['Why I chose differently',d.override]]:[]),['Research certainty',c.cert+' — '+c.why.join('; ')],['Final project must include',[({'Implement and monitor':'Implementation plan with outcome and adverse-event monitoring and a review point.','Adapt and pilot':'A small, time-limited pilot with named adaptations, and what would show it helps or harms.','Develop a study concept':'A one-page study concept (question, design type, population protections) and the IRB Gateway Form as the next step.'})[d.choice||c.act],...c.adds].map(x=>'• '+x).join('\n')]]});
+  out.push({h:'Evidence map',map:order().map(s=>[s.id,TYPES[s.type],s.a.quality||'—',s.a.safety||'—',s.a.verdict||'—'])});
+  out.push({h:'Decision points',rows:[['1. Safety profile',`${val(d.safety)}. ${d.safetyWhy||''}`],...(d.safety==='Unknown'?[['Other source of adverse events checked',d.otherAE]]:[]),...(d.safety==='Avoid for some'?[['Who should not receive it',d.avoidWho],['Is that the core population?',d.avoidCore]]:[]),['2–3. Usable research and consistency',`Usable: ${c.usable.map(s=>s.id).join(', ')||'none'}. Findings: ${val(d.cons)}.`],['4. Other ways of knowing',`${val(d.know)}; ${val(d.ground)}. ${d.knowWhy||''}`],['5. Population voice',`${val(d.voice)}. ${d.voiceWhy||''}`],...FACT.map(([k,l])=>[`6. ${l}`,`${val(d[k])}. ${d[k+'_why']||''}`])]});
+  order().forEach(s=>{const a=s.a,m=s.m3||{},kk=s.type==='kk';const rows=[['Citation',m.cite],['Appraisal tool',a.tool==='Other'?a.toolOther:a.tool],['What the tool showed',a.toolRes],...PROMPTS[s.type].map(([k,l])=>[l,a[k]]),[kk?'In practice, this knowledge suggests':'In practice, this effect would',a.practice]];
+    if(!kk&&s.type!=='qual')rows.push(['Met published MCID?',`${val(a.mcid)}. ${a.mcidNote||''}`]);
+    rows.push([kk?'Grounding':'Overall credibility',`${val(a.quality)}. ${a.qualityWhy||''}`],['Excluded groups: proceed, caution or avoid',a.exclSpectrum]);
+    if(!kk)rows.push(['Other source of adverse events',a.otherAE]);
+    rows.push(['Safety for my population',a.safety],...LENSES.map(([k,l])=>[`Trust map: ${l}`,`${val(a['L_'+k])}. ${a['W_'+k]||''}`]),['How this sample differs from my population',a.differs],['Whose voice is missing',a.missingVoice],['Verdict',`${val(a.verdict)}. ${a.verdictWhy||''}`]);
+    out.push({h:`${s.id} · ${TYPES[s.type]}`,rows})});
+  const x=S.x;
+  out.push({h:'Improvements from Module 3 feedback',rows:[['1',x.x_imp1],['2',x.x_imp2],['3',x.x_imp3]]});
+  out.push({h:'Process reflection',rows:[['Question',x.x_rq?`${x.x_rq}: ${RQ[x.x_rq]}`:''],['Reflection',x.x_refl]]});
+  out.push({h:'AI transparency statement',rows:[['Statement',x.x_ai],['AI tool and version',x.x_aitool],['How it was used',x.x_aihow]]});
+  return out;
+}
+function buildReport(){
+  const t=rows=>`<table>${rows.map(([a,b])=>`<tr><th>${esc(a)}</th><td>${esc(val(b)).replace(/\n/g,'<br>')}</td></tr>`).join('')}</table>`;
+  $('#report').innerHTML=`<h1>INHS 710 · Module 4 Week 6 Evidence-to-Decision</h1><p>${esc(S.g.g_name||'')} · ${esc(S.g.g_date||today())}</p>`+sections().map(s=>s.map?`<h2>${esc(s.h)}</h2><table><tr><th style="width:auto">ID</th><th style="width:auto">Type</th><th style="width:auto">Credibility</th><th style="width:auto">Safety</th><th style="width:auto">Verdict</th></tr>${s.map.map(r=>`<tr>${r.map(x=>`<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</table>`:`<h2>${esc(s.h)}</h2>${s.box?'<div class="box">':''}${t(s.rows)}${s.box?'</div>':''}`).join('');
+}
+addEventListener('beforeprint',buildReport);
+function checkMissing(){const m=[],c=compute();
+  if(!S.src.length)m.push('Add your sources.');
+  S.src.forEach(s=>{const a=s.a,miss=[];if(!a.tool)miss.push('appraisal tool');if(!a.toolRes)miss.push('tool result');if(!a.quality)miss.push(s.type==='kk'?'grounding':'credibility');if(!a.safety)miss.push('safety');if(LENSES.some(([k])=>!a['L_'+k]))miss.push('trust map');if(!a.verdict)miss.push('verdict');if(miss.length)m.push(`${s.id}: ${miss.join(', ')} missing.`)});
+  if(!S.d.safety)m.push('Decision 1: choose a safety profile.');if(S.d.safety==='Unknown'&&!S.d.otherAE)m.push('Decision 1: record the other source of adverse events you checked.');
+  if(!S.d.cons)m.push('Decision 2–3: choose whether findings agree.');if(!S.d.know)m.push('Decision 4: answer other ways of knowing.');if(!S.d.voice)m.push('Decision 5: answer population voice.');if(FACT.some(([k])=>!S.d[k]))m.push('Decision 6: rate all five context factors.');
+  if(!S.d.choice)m.push('Choose your Next-Step Action.');else if(S.d.choice!==c.act&&!S.d.override)m.push('Explain why you chose a different way forward.');
+  const n=wc(S.x.x_refl);if(n<100||n>200)m.push(`Process reflection: ${n} words (aim for 100–200).`);if(!S.x.x_ai)m.push('Complete the AI transparency statement.');
+  $('#missing').innerHTML=m.map(x=>`<li>${esc(x)}</li>`).join('');return m}
+function fname(ext){return `INHS710_Module4_Week6_EtD_${(S.g.g_name||'student').trim().replace(/[^\w-]+/g,'_')}.${ext}`}
+function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
+async function makeDocx(){
+  const D=window.docx;
+  const P=(t,o={})=>String(t).split('\n').map(line=>new D.Paragraph({children:[new D.TextRun({text:line,size:21,...o})]}));
+  const cell=(t,head,w)=>new D.TableCell({width:{size:w,type:D.WidthType.PERCENTAGE},shading:head?{fill:'EEF3FA'}:undefined,children:P(t,{bold:!!head})});
+  const kids=[new D.Paragraph({heading:D.HeadingLevel.HEADING_1,children:[new D.TextRun('INHS 710 · Module 4 Week 6 Evidence-to-Decision')]}),...P(`${S.g.g_name||''} · ${S.g.g_date||today()}`)];
+  sections().forEach(s=>{kids.push(new D.Paragraph({heading:D.HeadingLevel.HEADING_2,spacing:{before:300},children:[new D.TextRun(s.h)]}));
+    if(s.map)kids.push(new D.Table({width:{size:100,type:D.WidthType.PERCENTAGE},rows:[['ID','Type','Credibility','Safety','Verdict'],...s.map].map((r,i)=>new D.TableRow({children:r.map(x=>cell(x,i===0,20))}))}));
+    else kids.push(new D.Table({width:{size:100,type:D.WidthType.PERCENTAGE},rows:s.rows.map(([a,b])=>new D.TableRow({cantSplit:true,children:[cell(a,true,34),cell(val(b),false,66)]}))}))});
+  return D.Packer.toBlob(new D.Document({styles:{default:{document:{run:{font:'Calibri'}}}},sections:[{children:kids}]}));
+}
+function docFallback(){buildReport();return new Blob(['\ufeff',`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:4pt;vertical-align:top;text-align:left}th{background:#eef3fa}h1{color:#203864}h2{color:#7a0019}</style></head><body>${$('#report').innerHTML}</body></html>`],{type:'application/msword'})}
+$('#dlDocx').addEventListener('click',async()=>{checkMissing();try{if(window.docx){download(await makeDocx(),fname('docx'))}else download(docFallback(),fname('doc'));flash('Word file downloaded')}catch(e){try{download(docFallback(),fname('doc'));flash('Word file downloaded')}catch(e2){flash('Download blocked here. Open the workbook in its own tab.')}}});
+$('#dlPdf').addEventListener('click',()=>{checkMissing();buildReport();try{window.print()}catch(e){flash('Printing is blocked here. Open the workbook in its own tab.')}});
+$('#dlJson').addEventListener('click',()=>{download(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}),fname('json'));flash('Work file saved')});
+$('#ldJson').addEventListener('click',()=>$('#ldFile').click());
+$('#ldFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d||!Array.isArray(d.src))throw 0;S={g:d.g||{},src:d.src.filter(s=>s&&s.uid&&TYPES[s.type]).map(s=>({uid:String(s.uid),id:String(s.id),type:s.type,m3:s.m3||{},a:s.a||{}})),d:d.d||{},x:d.x||{}};boot();save();flash('Work file opened')}catch(err){flash('That is not a Week 6 work file. For Module 3 files, use the import button in step 1.')}e.target.value=''});
+let clrT;$('#clearAll').addEventListener('click',e=>{const b=e.currentTarget;if(!b.classList.contains('armed')){b.classList.add('armed');b.textContent='Click again to erase everything';clearTimeout(clrT);clrT=setTimeout(()=>{b.classList.remove('armed');b.textContent='Start over'},4000);return}b.classList.remove('armed');b.textContent='Start over';S={g:{},src:[],d:{},x:{}};boot();save();flash('Cleared')});
+
+function boot(){fillG();fillX();renderCards();renderDecide()}
+$('#newTab').href=location.href.split('#')[0];
+load();boot();
+}
+</script>
+</body>
+</html>
