@@ -195,7 +195,7 @@ function fields(type){
       ['safem','How safety was measured','Check all that apply.',0,null,'c',SAFE],
       ['ae','Adverse events reported, mild ones included','Name each event and how often. Write "none reported" only if the study looked. If it did not measure safety, say so — in Module 4 you will look for another source.',400,null,'t']]});
     G.push({leg:'Limitations',f:[
-      ['lim','Limitations the authors report','',400,null,'t']]});
+      ['lim','Limitations the authors report','List each limitation the authors name, in your own words.',1000,null,'t']]});
   }else{
     G.push({leg:'Knowledge and its keepers',f:[
       ['kform','Form of source','',0,null,'s',KKFORM],
@@ -241,7 +241,7 @@ function fieldHTML(s,[k,label,prompt,limit,,kind,opts]){
   const pr=prompt?`<span class="p">${esc(prompt)}</span>`:'';
   const cnt=limit?`<span class="cnt" data-cnt="${id}" data-lim="${WL[k]||limit}"${WL[k]?' data-unit="w"':''}></span>`:'';
   const wide=kind==='t'||kind==='c'||kind==='r'?' full':'';
-  if(kind==='t')return `<label class="f${wide}" for="${id}">${esc(label)}${pr}<textarea id="${id}" data-k="${k}" rows="${limit>800?12:limit>350?4:2}"${PH[k]?` placeholder="${esc(PH[k])}"`:''}>${esc(v||'')}</textarea>${cnt}</label>`;
+  if(kind==='t')return `<label class="f${wide}" for="${id}">${esc(label)}${pr}<textarea id="${id}" data-k="${k}" rows="${k==='nums'?12:limit>800?6:limit>350?4:2}"${PH[k]?` placeholder="${esc(PH[k])}"`:''}>${esc(v||'')}</textarea>${cnt}</label>`;
   if(kind==='i')return `<label class="f${wide}" for="${id}">${esc(label)}${pr}<input id="${id}" data-k="${k}" value="${esc(v||'')}">${cnt}</label>`;
   if(kind==='s')return `<label class="f${wide}" for="${id}">${esc(label)}${pr}<select id="${id}" data-k="${k}"><option value="">Choose…</option>${opts.map(o=>`<option${o===v?' selected':''}>${esc(o)}</option>`).join('')}</select></label>`;
   if(kind==='c'){const set=Array.isArray(v)?v:[];return `<div class="f${wide}"><span class="f" style="display:block;font-weight:600;font-size:14.5px;color:var(--navy)">${esc(label)}</span>${pr}<div class="checks">${opts.map((o,i)=>`<label><input type="checkbox" data-k="${k}" data-o="${esc(o)}" id="${id}_${i}"${set.includes(o)?' checked':''}> ${esc(o)}</label>`).join('')}</div></div>`}
