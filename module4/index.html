@@ -213,7 +213,7 @@ function importM3(d){
   let added=0;
   d.sources.forEach(s=>{if(!s||!TYPES[s.type])return;const v=s.v||{};const id=String(s.id||'');
     const ex=S.src.find(x=>x.id===id);
-    const m3={cite:v.cite||'',n:v.n||'',excl:v.excl||'',safem:Array.isArray(v.safem)?v.safem.join('; '):(v.safem||''),ae:v.ae||'',dir:v.dir||'',finding:v.finding||'',caut:v.caut||'',vs:v.vs||''};
+    const m3={cite:v.cite||'',n:v.n||'',excl:v.excl||'',safem:Array.isArray(v.safem)?v.safem.join('; '):(v.safem||''),ae:v.ae||'',dir:v.dir||'',finding:v.finding||'',caut:v.caut||'',vs:v.vs||'',nums:v.nums||''};
     Object.keys(m3).forEach(k=>m3[k]=String(m3[k]));
     if(ex){ex.m3={...m3,...Object.fromEntries(Object.entries(ex.m3||{}).filter(([,x])=>x))};}
     else{S.src.push({uid:uid(),id:id||nextId(s.type),type:s.type,m3,a:{}});added++}});
@@ -257,17 +257,17 @@ function cardHTML(s,open){
     <p class="p full" style="margin:0">Upload your completed checklist for each source to the Week 6 assignment with this workbook file.</p>
   </div></fieldset>
   ${kk?`<fieldset><legend>Knowledge keeper questions</legend><div class="grid">${PROMPTS.kk.map(([k,l,p])=>ta(s,k,l,p)).join('')}</div></fieldset>`:''}
-  ${kk||s.type==='qual'?'':`<fieldset><legend>Clinical meaning worksheet</legend><p class="hint" style="margin:0 0 6px">For your five key outcomes from Module 3, look up the normal range (or the scale's range and cut-offs) and record the result at the end of the study.</p>
-    <div class="mw">${[1,2,3,4,5].map(i=>`<div class="mrow"><input data-s="a" data-k="o${i}" placeholder="Outcome ${i}" aria-label="Outcome ${i}" value="${esc(a['o'+i]||'')}"><input data-s="a" data-k="o${i}n" placeholder="Normal range" aria-label="Outcome ${i} normal range" value="${esc(a['o'+i+'n']||'')}"><input data-s="a" data-k="o${i}r" placeholder="Results at end of study" aria-label="Outcome ${i} results at end of study" value="${esc(a['o'+i+'r']||'')}"></div>`).join('')}</div>
-    <div class="grid" style="margin-top:10px">${radio(s,'mcid','Did the key outcomes meet their published minimal clinically important difference (MCID)?',['All key outcomes','Some','None','No published MCID found'])}</div></fieldset>`}
+  ${kk||s.type==='qual'?'':`<fieldset><legend>Clinical meaning worksheet</legend><p class="hint" style="margin:0 0 6px">From your Module 3 key outcomes, pick the <b>2</b> most relevant to your target population. For each, look up the normal range (or the scale's range and cut-offs) and record what the study's results show.</p>
+    ${m.nums?`<div class="m3" style="margin-bottom:8px;font-size:14px;white-space:pre-wrap"><b>Your Module 3 key outcomes</b>\n${esc(m.nums)}</div>`:''}
+    <div class="mw">${[1,2].map(i=>`<div class="mrow"><input data-s="a" data-k="o${i}" placeholder="Outcome ${i}" aria-label="Outcome ${i}" value="${esc(a['o'+i]||'')}"><input data-s="a" data-k="o${i}n" placeholder="Normal range" aria-label="Outcome ${i} normal range" value="${esc(a['o'+i+'n']||'')}"><input data-s="a" data-k="o${i}r" placeholder="What the study results show" aria-label="Outcome ${i}: what the study results show" value="${esc(a['o'+i+'r']||'')}"></div>`).join('')}</div>
+    <div class="grid" style="margin-top:10px">${radio(s,'mcid','Did these 2 outcomes meet their published minimal clinically important difference (MCID)?',['Both','One','Neither','No published MCID found'])}</div></fieldset>`}
   <fieldset><legend>${kk?'Grounding':'Credibility'}</legend><div class="grid">
-    ${ta(s,'practice',kk?'"In practice, this knowledge suggests ___."':'"In practice, this effect would ___."',kk?'What a practitioner would do differently because of this knowledge.':'Translate the results into what a patient would notice. Example: "In practice, this effect would lower a patient\'s depression score by about 4 points over 12 weeks, noticeable for some but not enough to move them out of the mild range."',3)}
-    ${radio(s,'quality',kk?'How well grounded is this knowledge?':'Overall credibility',kk?['Well grounded','Partly grounded','Thinly grounded']:['Strong','Moderate','Limited'])}
-    ${ta(s,'qualityWhy','Because…','One sentence, anchored to your tool results and answers above.')}
+    ${kk?ta(s,'practice','"In practice, this knowledge suggests ___."','What a practitioner would do differently because of this knowledge.',3):''}
+    ${radio(s,'quality',kk?'How well grounded is this knowledge?':'Overall credibility rating',kk?['Well grounded','Partly grounded','Thinly grounded']:['Strong','Moderate','Limited'])}
+    ${kk?ta(s,'qualityWhy','Because…','One sentence, anchored to your answers above.'):ta(s,'qualityWhy','Because… and would the patient notice?','Anchor your rating to your tool results, then say what a patient would notice. Example: "Moderate, because allocation was unclear. A patient\'s depression score would drop about 4 points over 12 weeks, noticeable for some but still in the mild range."',3)}
   </div></fieldset>
   <fieldset><legend>Safety</legend><div class="grid">
     ${ta(s,'exclSpectrum','Excluded groups that overlap your population, and where each falls','For each: proceed, proceed with caution (monitoring, dose or delivery changes, referral), or avoid. Example: "Insulin users: caution. Pregnancy: avoid."',3)}
-    ${kk?'':ta(s,'otherAE','If safety was not measured or reported: what other source did you check for known adverse events?','A safety review, monograph, adverse-event reports, or practitioner or traditional knowledge, and what it said.',2)}
     ${radio(s,'safety','Safety for my population, from this source',SAFE)}
   </div></fieldset>
   <fieldset><legend>Population trust map</legend>
@@ -342,7 +342,7 @@ function renderDecide(){
     <div class="auto">From your cards: most restrictive rating is <b>${esc(c.worst||'not yet rated')}</b>.</div>
     ${dRadio('safety','Overall safety profile for my population',SAFE,'Clear: '+SAFEDESC.Clear+'. Caution: '+SAFEDESC.Caution+'. Unknown: '+SAFEDESC.Unknown+'. Avoid for some: '+SAFEDESC['Avoid for some']+'.')}
     ${dText('safetyWhy','Because…','')}
-    <div class="cond${d.safety==='Unknown'?' on':''}">${dText('otherAE','Not measured is not the same as no harm. What other source of known adverse events did you check, and what did it say?','Unknown does not rule out implementing; it requires looking further and planning to monitor.')}</div>
+    ${dText('otherAE','What other source did you check to confirm known adverse events, and what did it say?','Answer once for all your studies: a safety review, monograph, adverse-event reports, or practitioner or traditional knowledge. Not measured is not the same as no harm.',3)}
     <div class="cond${d.safety==='Avoid for some'?' on':''}">${dText('avoidWho','Who should not receive this, and why?','')}${dRadio('avoidCore','Is that group your core population?',['Yes','No'])}</div>
   </div>
   <div class="dp"><h3>2–3. Usable research and consistency</h3>
@@ -385,12 +385,11 @@ function sections(){
   out.push({h:'Target population and question',rows:[['Research question',S.g.g_pcrq],['Who',S.g.g_who],['Where',S.g.g_where],['Condition',S.g.g_cond],['What matters most to them',S.g.g_matters],['Safety considerations',S.g.g_safety]]});
   out.push({h:'Next-Step Action',box:true,rows:[['Suggested way forward',c.act+' — because '+c.reasons.join('; ')],['Chosen Next-Step Action',d.choice||'Not chosen yet'],...(d.choice&&d.choice!==c.act?[['Why I chose differently',d.override]]:[]),['Research certainty',c.cert+' — '+c.why.join('; ')],['Final project must include',[({'Implement and monitor':'Implementation plan with outcome and adverse-event monitoring and a review point.','Adapt and pilot':'A small, time-limited pilot with named adaptations, and what would show it helps or harms.','Develop a study concept':'A one-page study concept (question, design type, population protections) and the IRB Gateway Form as the next step.'})[d.choice||c.act],...c.adds].map(x=>'• '+x).join('\n')]]});
   out.push({h:'Evidence map',map:order().map(s=>[s.id,TYPES[s.type],s.a.quality||'—',s.a.safety||'—',s.a.verdict||'—'])});
-  out.push({h:'Decision points',rows:[['1. Safety profile',`${val(d.safety)}. ${d.safetyWhy||''}`],...(d.safety==='Unknown'?[['Other source of adverse events checked',d.otherAE]]:[]),...(d.safety==='Avoid for some'?[['Who should not receive it',d.avoidWho],['Is that the core population?',d.avoidCore]]:[]),['2–3. Usable research and consistency',`Usable: ${c.usable.map(s=>s.id).join(', ')||'none'}. Findings: ${val(d.cons)}.`],['4. Other ways of knowing',`${val(d.know)}; ${val(d.ground)}. ${d.knowWhy||''}`],['5. Population voice',`${val(d.voice)}. ${d.voiceWhy||''}`],...FACT.map(([k,l])=>[`6. ${l}`,`${val(d[k])}. ${d[k+'_why']||''}`])]});
+  out.push({h:'Decision points',rows:[['1. Safety profile',`${val(d.safety)}. ${d.safetyWhy||''}`],['Other source of adverse events checked (all studies)',d.otherAE],...(d.safety==='Avoid for some'?[['Who should not receive it',d.avoidWho],['Is that the core population?',d.avoidCore]]:[]),['2–3. Usable research and consistency',`Usable: ${c.usable.map(s=>s.id).join(', ')||'none'}. Findings: ${val(d.cons)}.`],['4. Other ways of knowing',`${val(d.know)}; ${val(d.ground)}. ${d.knowWhy||''}`],['5. Population voice',`${val(d.voice)}. ${d.voiceWhy||''}`],...FACT.map(([k,l])=>[`6. ${l}`,`${val(d[k])}. ${d[k+'_why']||''}`])]});
   order().forEach(s=>{const a=s.a,m=s.m3||{},kk=s.type==='kk';const rows=[['Citation',m.cite],['Appraisal tool',a.tool==='Other'?a.toolOther:a.tool],['What the tool showed',a.toolRes],...(kk?PROMPTS.kk.map(([k,l])=>[l,a[k]]):[])];
-    if(!kk&&s.type!=='qual'){[1,2,3,4,5].forEach(i=>{if(a['o'+i]||a['o'+i+'n']||a['o'+i+'r'])rows.push([`Outcome ${i}: ${a['o'+i]||''}`,`Normal range: ${val(a['o'+i+'n'])}\nResults at end of study: ${val(a['o'+i+'r'])}`])});rows.push(['Met published MCID?',a.mcid])}
-    rows.push([kk?'In practice, this knowledge suggests':'In practice, this effect would',a.practice]);
-    rows.push([kk?'Grounding':'Overall credibility',`${val(a.quality)}. ${a.qualityWhy||''}`],['Excluded groups: proceed, caution or avoid',a.exclSpectrum]);
-    if(!kk)rows.push(['Other source of adverse events',a.otherAE]);
+    if(!kk&&s.type!=='qual'){[1,2].forEach(i=>{if(a['o'+i]||a['o'+i+'n']||a['o'+i+'r'])rows.push([`Outcome ${i}: ${a['o'+i]||''}`,`Normal range: ${val(a['o'+i+'n'])}\nWhat the study results show: ${val(a['o'+i+'r'])}`])});rows.push(['Met published MCID?',a.mcid])}
+    if(kk)rows.push(['In practice, this knowledge suggests',a.practice]);
+    rows.push([kk?'Grounding':'Overall credibility (and would the patient notice?)',`${val(a.quality)}. ${a.qualityWhy||''}`],['Excluded groups: proceed, caution or avoid',a.exclSpectrum]);
     rows.push(['Safety for my population',a.safety],...LENSES.map(([k,l])=>[`Trust map: ${l}`,`${val(a['L_'+k])}. ${a['W_'+k]||''}`]),['How this sample differs from my population',a.differs],['Whose voice is missing',a.missingVoice],['Verdict',`${val(a.verdict)}. ${a.verdictWhy||''}`]);
     out.push({h:`${s.id} · ${TYPES[s.type]}`,rows})});
   const x=S.x;
@@ -406,8 +405,8 @@ function buildReport(){
 addEventListener('beforeprint',buildReport);
 function checkMissing(){const m=[],c=compute();
   if(!S.src.length)m.push('Add your sources.');
-  S.src.forEach(s=>{const a=s.a,miss=[];if(!a.tool)miss.push('appraisal tool');if(!a.toolRes)miss.push('tool result');if(!a.quality)miss.push(s.type==='kk'?'grounding':'credibility');if(s.type!=='kk'&&s.type!=='qual'&&(!a.o1||!a.mcid))miss.push('clinical meaning worksheet');if(!a.safety)miss.push('safety');if(LENSES.some(([k])=>!a['L_'+k]))miss.push('trust map');if(!a.verdict)miss.push('verdict');if(miss.length)m.push(`${s.id}: ${miss.join(', ')} missing.`)});
-  if(!S.d.safety)m.push('Decision 1: choose a safety profile.');if(S.d.safety==='Unknown'&&!S.d.otherAE)m.push('Decision 1: record the other source of adverse events you checked.');
+  S.src.forEach(s=>{const a=s.a,miss=[];if(!a.tool)miss.push('appraisal tool');if(!a.toolRes)miss.push('tool result');if(!a.quality)miss.push(s.type==='kk'?'grounding':'credibility');if(s.type!=='kk'&&s.type!=='qual'&&(!a.o1||!a.o2||!a.mcid))miss.push('clinical meaning worksheet');if(!a.safety)miss.push('safety');if(LENSES.some(([k])=>!a['L_'+k]))miss.push('trust map');if(!a.verdict)miss.push('verdict');if(miss.length)m.push(`${s.id}: ${miss.join(', ')} missing.`)});
+  if(!S.d.safety)m.push('Decision 1: choose a safety profile.');if(!S.d.otherAE)m.push('Decision 1: record the other source of adverse events you checked.');
   if(!S.d.cons)m.push('Decision 2–3: choose whether findings agree.');if(!S.d.know)m.push('Decision 4: answer other ways of knowing.');if(!S.d.voice)m.push('Decision 5: answer population voice.');if(FACT.some(([k])=>!S.d[k]))m.push('Decision 6: rate all five context factors.');
   if(!S.d.choice)m.push('Choose your Next-Step Action.');else if(S.d.choice!==c.act&&!S.d.override)m.push('Explain why you chose a different way forward.');
   const n=wc(S.x.x_refl);if(n<100||n>200)m.push(`Process reflection: ${n} words (aim for 100–200).`);if(!S.x.x_ai)m.push('Complete the AI transparency statement.');
@@ -432,7 +431,12 @@ $('#ldJson').addEventListener('click',()=>$('#ldFile').click());
 $('#ldFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d||!Array.isArray(d.src))throw 0;S={g:d.g||{},src:d.src.filter(s=>s&&s.uid&&TYPES[s.type]).map(s=>({uid:String(s.uid),id:String(s.id),type:s.type,m3:s.m3||{},a:s.a||{}})),d:d.d||{},x:d.x||{}};boot();save();flash('Work file opened')}catch(err){flash('That is not a Week 6 work file. For Module 3 files, use the import button in step 1.')}e.target.value=''});
 let clrT;$('#clearAll').addEventListener('click',e=>{const b=e.currentTarget;if(!b.classList.contains('armed')){b.classList.add('armed');b.textContent='Click again to erase everything';clearTimeout(clrT);clrT=setTimeout(()=>{b.classList.remove('armed');b.textContent='Start over'},4000);return}b.classList.remove('armed');b.textContent='Start over';S={g:{},src:[],d:{},x:{}};boot();save();flash('Cleared')});
 
-function boot(){fillG();fillX();renderCards();renderDecide()}
+function migrate(){const found=[S.d.otherAE];
+  S.src.forEach(s=>{const a=s.a;found.push(a.otherAE);delete a.otherAE;
+    if(a.mcid){a.mcid={'All key outcomes':'Both','Some':'One','None':'Neither'}[a.mcid]||a.mcid}
+    if(s.type!=='kk'&&a.practice){a.qualityWhy=[a.qualityWhy,a.practice].filter(Boolean).join(' ');delete a.practice}});
+  const u=[...new Set(found.map(x=>String(x||'').trim()).filter(Boolean))];if(u.length)S.d.otherAE=u.join('\n')}
+function boot(){migrate();fillG();fillX();renderCards();renderDecide()}
 $('#newTab').href=location.href.split('#')[0];
 load();boot();
 }
