@@ -130,7 +130,7 @@ legend{font-weight:700;color:var(--maroon);padding:0 6px 0 0;font-size:15.5px}
     <p class="hint">One card per source. For each study, use the appraisal tool you learned in RSCH-601 or INHS-610 alongside the card, and record its result. Appraisal decides how strong a study is; the trust map decides whether it applies to your population. The knowledge keeper card has five entries of its own.</p>
     <div class="dp" style="margin-top:0"><h3>Using AI for appraisal</h3>
       <ul style="margin:0;padding-left:20px">
-        <li>Complete your first JBI appraisal on your own.</li>
+        <li>Complete your first appraisal on your own.</li>
         <li>For your other studies, you may use Google’s Gemini Notebook (formerly NotebookLM) to help you fill in the appraisal.</li>
         <li>Verify its output against the paper before you use it. You are responsible for every answer.</li>
         <li>Upload only papers whose terms allow AI use. If you are unsure, ask your instructor or a librarian.</li>
@@ -281,11 +281,13 @@ function cardHTML(s,open){
     ${ta(s,'toolRes','What did the tool show?','Overall rating or score, and the items that raised concerns. Example: "JBI RCT: 9 of 13 yes; unclear allocation concealment; 27% attrition."',3)}
     <p class="p full" style="margin:0">Upload your completed checklist for each study to the Week 6 assignment with this workbook file.</p>
   </div></fieldset>
-  ${s.type==='qual'?'':`<fieldset><legend>Clinical meaning worksheet</legend><p class="hint" style="margin:0 0 6px">From your Module 3 key outcomes, pick the <b>2</b> most relevant to your target population. For each, look up the normal range (or the scale's range and cut-offs) and record what the study's results show.</p>
+  ${overlapField(s)}
+  ${s.type==='qual'?'':`<fieldset><legend>Clinical meaning worksheet</legend><p class="hint" style="margin:0 0 6px">From your Module 3 key outcomes, pick the <b>2</b> most relevant to your target population. For each, look up the normal range (or the scale's range and cut-offs) and record what the study's results show.</p>${s.type==='sr'?'<p class="hint" style="margin:0 0 6px">For a pooled result, such as a standardized mean difference, record the effect and its confidence interval. Where there is no normal range, write \u201cno normal range.\u201d</p>':''}
     ${m.nums?`<div class="m3" style="margin-bottom:8px;font-size:14px;white-space:pre-wrap"><b>Your Module 3 key outcomes</b>\n${esc(m.nums)}</div>`:''}
     <div class="mw">${[1,2].map(i=>`<div class="mrow"><input data-s="a" data-k="o${i}" placeholder="Outcome ${i}" aria-label="Outcome ${i}" value="${esc(a['o'+i]||'')}"><input data-s="a" data-k="o${i}n" placeholder="Normal range" aria-label="Outcome ${i} normal range" value="${esc(a['o'+i+'n']||'')}"><input data-s="a" data-k="o${i}r" placeholder="What the study results show" aria-label="Outcome ${i}: what the study results show" value="${esc(a['o'+i+'r']||'')}"></div>`).join('')}</div>
     <div class="grid" style="margin-top:10px">${radio(s,'mcid','Did these 2 outcomes meet their published minimal clinically important difference (MCID)?',['Both','One','Neither','No published MCID found'])}</div></fieldset>`}
   <fieldset><legend>Credibility</legend><div class="grid">
+    ${s.type==='sr'?'<p class="p full" style="margin:0"><b>If you used AMSTAR 2, start here:</b> High = Strong; Moderate = Moderate; Low or Critically low = Limited. This is a course guide, not part of AMSTAR 2. Use your judgment: you may rate differently if you explain why. A Limited source is not counted as usable research in your decision.</p>':''}
     ${radio(s,'quality','Overall credibility rating',['Strong','Moderate','Limited'])}
     ${ta(s,'qualityWhy','Because\u2026 and would the patient notice?','Anchor your rating to your tool results, then say what a patient would notice. Example: "Moderate, because allocation was unclear. A patient\'s depression score would drop about 4 points over 12 weeks, noticeable for some but still in the mild range."',3)}
   </div></fieldset>
@@ -302,13 +304,22 @@ function cardHTML(s,open){
     ${ta(s,'verdictWhy',a.verdict==='Transfers'?'"I can use this source to ___."':a.verdict==="Doesn't transfer"?'"This source doesn\'t apply because ___; the gap it reveals is ___."':'"To fit my population, I would adapt ___ by ___."','',2)}
   </div></fieldset>`+foot;
 }
+const others=s=>order().filter(x=>isRes(x)&&x.uid!==s.uid);
+const overlap=s=>s.type==='sr'?String(s.a.ovl||'').split(',').filter(id=>others(s).some(x=>x.id===id)):[];
+const ovlText=s=>overlap(s).join(', ')||(s.a.ovl==='none'?'None of them':'');
+function overlapField(s){const o=others(s);if(s.type!=='sr'||!o.length)return '';const inc=overlap(s);
+  const box=(v,l,on)=>`<label><input type="checkbox" data-s="a" data-k="ovl" value="${esc(v)}"${on?' checked':''}> ${esc(l)}</label>`;
+  return `<fieldset><legend>Overlap with your other studies</legend><div class="f">Does this review include any of your other studies? If so, don\u2019t count them as separate confirmation.<span class="p">Check the review\u2019s table of included studies. Check each one it includes.</span><div class="opts" role="group" aria-label="Studies this review includes">${o.map(x=>box(x.id,x.id+((x.m3?.cite||'').trim()?': '+x.m3.cite.trim().slice(0,50):''),inc.includes(x.id))).join('')}${box('none','None of them',s.a.ovl==='none')}</div></div></fieldset>`}
 const order=()=>[...S.src].sort((a,b)=>(a.type==='kk')-(b.type==='kk')||a.id.localeCompare(b.id,undefined,{numeric:true}));
 function renderCards(openUid){$('#cards').innerHTML=S.src.length?order().map(s=>cardHTML(s,s.uid===openUid)).join(''):'<p class="empty">No sources yet. Import your Module 3 work above, or add a source by hand.</p>'}
 function card(el){const d=el.closest('.src');return d?S.src.find(s=>s.uid===d.dataset.uid):null}
 const isChoice=t=>t.type==='radio'||t.type==='checkbox'||t.tagName==='SELECT';
 $('#cards').addEventListener('input',e=>{if(!isChoice(e.target))onCard(e)});
 $('#cards').addEventListener('change',e=>{if(isChoice(e.target))onCard(e)});
-function onCard(e){const s=card(e.target);const k=e.target.dataset.k;if(!s||!k)return;(e.target.dataset.s==='m3'?(s.m3=s.m3||{}):s.a)[k]=e.target.value;
+function onCard(e){const s=card(e.target);const k=e.target.dataset.k;if(!s||!k)return;if(k==='ovl'){const t=e.target,boxes=[...t.closest('.opts').querySelectorAll('input')];
+    if(t.checked)boxes.forEach(b=>{if(b!==t&&(t.value==='none'||b.value==='none'))b.checked=false});
+    s.a.ovl=boxes.filter(b=>b.checked).map(b=>b.value).join(',')}
+  else (e.target.dataset.s==='m3'?(s.m3=s.m3||{}):s.a)[k]=e.target.value;
   if(k==='cite'){e.target.closest('.src').querySelector('.stitle').textContent=(e.target.value.trim()||'Add the citation').slice(0,90)}
   if(k==='verdict'){const y=scrollY;renderCards(s.uid);scrollTo(0,y);$(`[data-uid="${s.uid}"] [data-k=verdict]:checked`)?.focus()}
   if(k==='quality'&&s.type==='kk'){const t=e.target.closest('.src').querySelector('.vtag');t.textContent=e.target.value;t.classList.add('set')}
@@ -318,7 +329,7 @@ $('#cards').addEventListener('click',e=>{const s=card(e.target);if(!s)return;
   if(e.target.closest('[data-collapse]')){const d=e.target.closest('.src');d.open=false;d.scrollIntoView({block:'nearest'});return}
   const b=e.target.closest('[data-del]');if(!b)return;
   if(!b.classList.contains('armed')){b.classList.add('armed');b.textContent='Click again to remove';clearTimeout(armT);armT=setTimeout(()=>{b.classList.remove('armed');b.textContent='Remove this source'},4000);return}
-  S.src=S.src.filter(x=>x.uid!==s.uid);save();renderCards();renderDecide();flash('Source removed')});
+  S.src=S.src.filter(x=>x.uid!==s.uid);S.src.forEach(x=>{if(x.a.ovl)x.a.ovl=x.a.ovl.split(',').filter(id=>id!==s.id).join(',')});save();renderCards();renderDecide();flash('Source removed')});
 
 /* ---------- decision logic ---------- */
 const RANK={'Clear':0,'Caution':1,'Unknown':2,'Avoid for some':3};
@@ -326,6 +337,9 @@ function compute(){
   const d=S.d,res=S.src.filter(isRes),kks=S.src.filter(s=>!isRes(s));
   const usable=res.filter(s=>['Strong','Moderate'].includes(s.a.quality)&&['Transfers','Transfers with adaptation'].includes(s.a.verdict));
   const strong=usable.some(s=>s.a.quality==='Strong'),fullT=usable.some(s=>s.a.verdict==='Transfers');
+  const repeats=usable.filter(s=>overlap(s).some(id=>usable.some(x=>x.id===id)));
+  const indep=usable.length-repeats.length;
+  const once=repeats.map(s=>`${s.id} includes ${overlap(s).filter(id=>usable.some(x=>x.id===id)).join(', ')}, so it is not counted as separate confirmation`).join('; ');
   const cons=d.cons||'';
   const GR=['Well grounded','Partly grounded','Thinly grounded'];
   const rels=kks.map(s=>s.a.rel).filter(Boolean);
@@ -335,9 +349,10 @@ function compute(){
   const voiceSug=!rated.length?'':rated.some(s=>s.a.L_who==='Close'&&s.a.L_meas==='Close')?'Yes':rated.every(s=>s.a.L_who==='Distant'||s.a.L_meas==='Distant')?'No':'Partly';
   const voice=d.voice||voiceSug;
   let cert='Low',why=[];
-  if(usable.length>=2&&strong&&cons==='Same direction'&&fullT){cert='High';why.push(`${usable.length} usable sources, at least one Strong, findings agree, at least one transfers without adaptation`)}
-  else if(usable.length>=1&&cons!=='Conflicting'){cert='Moderate';why.push(`${usable.length} usable source${usable.length>1?'s':''} (${usable.map(s=>s.id).join(', ')})${cons?`, findings ${cons.toLowerCase()}`:''}`)}
+  if(indep>=2&&strong&&cons==='Same direction'&&fullT){cert='High';why.push(`${indep} independent usable sources, at least one Strong, findings agree, at least one transfers without adaptation`)}
+  else if(usable.length>=1&&cons!=='Conflicting'){cert='Moderate';why.push(`${indep} independent usable source${indep===1?'':'s'} (${usable.filter(s=>!repeats.includes(s)).map(s=>s.id).join(', ')})${cons?`, findings ${cons.toLowerCase()}`:''}`)}
   else{why.push(usable.length?'findings conflict':'no research source is both credible (Strong or Moderate) and transferable')}
+  if(once)why.push(once);
   const worst=S.src.map(s=>s.a.safety).filter(Boolean).sort((a,b)=>RANK[b]-RANK[a])[0]||'';
   const safety=d.safety||worst;
   const barriers=FACT.filter(([k])=>d[k]==='Barrier').length;
@@ -357,7 +372,7 @@ function compute(){
   if(voice==='No')adds.push('A community or patient input step before the project starts.');
   if(act==='Adapt and pilot'&&kkCarries)adds.push('Co-design with knowledge holders or community members: a partnership plan, consent and attribution, and practice-based outcome tracking.');
   const gaps={'Implement and monitor':'Implementation plan with outcome and adverse-event monitoring and a review point.','Adapt and pilot':'A small, time-limited pilot with named adaptations, and what would show it helps or harms.','Develop a study concept':'A one-page study concept (question, design type, population protections) and the IRB Gateway Form as the next step.'};
-  return {usable,cert,why,worst,act,reasons,adds,gaps:gaps[act],barriers,res,kks,kkCarries,safety,know,ground,voice,voiceSug};
+  return {usable,once,cert,why,worst,act,reasons,adds,gaps:gaps[act],barriers,res,kks,kkCarries,safety,know,ground,voice,voiceSug};
 }
 const dRadio=(k,label,opts,prompt,cur=S.d[k])=>`<div class="f">${esc(label)}${prompt?`<span class="p">${esc(prompt)}</span>`:''}<div class="opts" role="radiogroup" aria-label="${esc(label)}">${opts.map(o=>`<label><input type="radio" name="d_${k}" data-d="${k}" value="${esc(o)}"${cur===o?' checked':''}> ${esc(o)}</label>`).join('')}</div></div>`;
 const dText=(k,label,prompt,rows=2)=>`<label class="f">${esc(label)}${prompt?`<span class="p">${esc(prompt)}</span>`:''}<textarea data-d="${k}" rows="${rows}">${esc(S.d[k]||'')}</textarea></label>`;
@@ -422,6 +437,7 @@ function sections(){
     if(s.type==='kk'){out.push({h:`${s.id} \u00b7 ${TYPES.kk}`,rows:[['Citation',m.cite],['Holder',a.holder],['Use',a.use],['Cautions',m.caut],['Relationship to the trials',`${val(a.rel)}. ${m.vs||''}`],['Grounding',`${val(a.quality)}. ${a.qualityWhy||''}`]]});return}
     const rows=[['Citation',m.cite],['Appraisal tool',a.tool==='Other'?a.toolOther:a.tool],['What the tool showed',a.toolRes]];
     if(s.type!=='qual'){[1,2].forEach(i=>{if(a['o'+i]||a['o'+i+'n']||a['o'+i+'r'])rows.push([`Outcome ${i}: ${a['o'+i]||''}`,`Normal range: ${val(a['o'+i+'n'])}\nWhat the study results show: ${val(a['o'+i+'r'])}`])});rows.push(['Met published MCID?',a.mcid])}
+    if(s.type==='sr'&&others(s).length)rows.push(['Includes any of my other studies?',ovlText(s)]);
     rows.push(['Overall credibility (and would the patient notice?)',`${val(a.quality)}. ${a.qualityWhy||''}`],['Trust map',LENSES.map(([k,l])=>`${l}: ${val(a['L_'+k])}`).join('\n')],['Who does this apply to?',a.who],['Safety for my population',a.safety],['Verdict',`${val(a.verdict)}. ${a.verdictWhy||''}`]);
     out.push({h:`${s.id} \u00b7 ${TYPES[s.type]}`,rows})});
   const x=S.x;
@@ -439,7 +455,7 @@ function checkMissing(){const m=[],c=compute();
   if(!S.src.length)m.push('Add your sources.');
   S.src.forEach(s=>{const a=s.a,m3=s.m3||{},miss=[];
     if(s.type==='kk'){if(!a.holder)miss.push('holder');if(!a.use)miss.push('use');if(!m3.caut)miss.push('cautions');if(!a.rel||!m3.vs)miss.push('relationship to the trials');if(!a.quality||!a.qualityWhy)miss.push('grounding')}
-    else{if(!a.tool)miss.push('appraisal tool');if(!a.toolRes)miss.push('tool result');if(!a.quality)miss.push('credibility');if(s.type!=='qual'&&(!a.o1||!a.o2||!a.mcid))miss.push('clinical meaning worksheet');if(LENSES.some(([k])=>!a['L_'+k]))miss.push('trust map');if(lensNote(s)&&!a.who)miss.push('who this applies to');if(!a.safety)miss.push('safety');if(!a.verdict)miss.push('verdict')}
+    else{if(!a.tool)miss.push('appraisal tool');if(!a.toolRes)miss.push('tool result');if(!a.quality)miss.push('credibility');if(s.type==='sr'&&others(s).length&&!ovlText(s))miss.push('overlap with your other studies');if(s.type!=='qual'&&(!a.o1||!a.o2||!a.mcid))miss.push('clinical meaning worksheet');if(LENSES.some(([k])=>!a['L_'+k]))miss.push('trust map');if(lensNote(s)&&!a.who)miss.push('who this applies to');if(!a.safety)miss.push('safety');if(!a.verdict)miss.push('verdict')}
     if(miss.length)m.push(`${s.id}: ${miss.join(', ')} missing.`)});
   if(!c.safety)m.push('Decision 1: choose a safety profile.');if(!S.d.otherAE)m.push('Decision 1: record the other source of adverse events you checked.');
   if(!S.d.cons)m.push('Decision 2\u20133: choose whether findings agree.');if(!c.voice)m.push('Decision 5: answer population voice.');if(FACT.some(([k])=>!S.d[k]))m.push('Decision 6: rate all five context factors.');
