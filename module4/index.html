@@ -71,6 +71,10 @@ legend{font-weight:700;color:var(--maroon);padding:0 6px 0 0;font-size:15.5px}
 .result h3{color:var(--maroon);font-size:19px}
 .result .act{font-size:24px;font-weight:700;color:var(--navy);margin:6px 0}
 .result ul{margin:8px 0 0;padding-left:20px}
+.lens.two{grid-template-columns:minmax(0,1.6fr) minmax(0,1.4fr)}
+@media(max-width:700px){.lens.two{grid-template-columns:1fr}}
+.pick{display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer}
+.cards-say{white-space:pre-wrap}
 .cond{display:none}.cond.on{display:block}
 .cnt{display:block;text-align:right;font-size:12.5px;color:var(--mute);font-weight:400;margin-top:2px}
 .cnt.over{color:var(--warn);font-weight:700}
@@ -123,7 +127,15 @@ legend{font-weight:700;color:var(--maroon);padding:0 6px 0 0;font-size:15.5px}
 
   <section class="block" id="s-cards" aria-labelledby="h-cards">
     <h2 id="h-cards">2. Appraise each source</h2>
-    <p class="hint">One appraisal card per source. Use the appraisal tool you learned in RSCH-601 or INHS-610 alongside the card, and record its result. Appraisal decides how strong a source is; the trust map decides whether it applies to your population.</p>
+    <p class="hint">One card per source. For each study, use the appraisal tool you learned in RSCH-601 or INHS-610 alongside the card, and record its result. Appraisal decides how strong a study is; the trust map decides whether it applies to your population. The knowledge keeper card has five entries of its own.</p>
+    <div class="dp" style="margin-top:0"><h3>Using AI for appraisal</h3>
+      <ul style="margin:0;padding-left:20px">
+        <li>Complete your first JBI appraisal on your own.</li>
+        <li>For your other studies, you may use Google’s Gemini Notebook (formerly NotebookLM) to help you fill in the appraisal.</li>
+        <li>Verify its output against the paper before you use it. You are responsible for every answer.</li>
+        <li>Upload only papers whose terms allow AI use. If you are unsure, ask your instructor or a librarian.</li>
+        <li>Name the tool and how you used it in your AI transparency statement.</li>
+      </ul></div>
     <div class="addbar">
       <label class="f" style="flex:1 1 240px">Add a source by hand<select id="newType"></select></label>
       <button id="addSrc">Add source</button>
@@ -133,7 +145,7 @@ legend{font-weight:700;color:var(--maroon);padding:0 6px 0 0;font-size:15.5px}
 
   <section class="block" id="s-decide" aria-labelledby="h-dec">
     <h2 id="h-dec">3. Decide how to move forward</h2>
-    <p class="hint">Six decision points. The workbook fills in what it can from your cards; you answer the rest and explain why. Most CIH evidence is Low or Moderate certainty, and that is expected.</p>
+    <p class="hint">Six decision points. The workbook carries your card answers forward; check them, change any suggestion you disagree with, and finish with one short paragraph. Most CIH evidence is Low or Moderate certainty, and that is expected.</p>
     <div id="decide"></div>
   </section>
 
@@ -146,7 +158,7 @@ legend{font-weight:700;color:var(--maroon);padding:0 6px 0 0;font-size:15.5px}
       <div></div>
       <label class="f full">Process reflection (100–200 words)<span class="p" id="rqText">Pick a question to see its prompt.</span><textarea id="x_refl" rows="6"></textarea><span class="cnt" id="reflCnt"></span></label>
       <div class="f full">AI transparency statement<div class="opts" role="radiogroup" aria-label="AI use"><label><input type="radio" name="x_ai" value="AI was NOT used in the creation or editing of this submission"> AI was not used</label><label><input type="radio" name="x_ai" value="AI was used in the creation of this submission"> AI was used</label></div></div>
-      <label class="f">AI tool and version<input id="x_aitool" placeholder="e.g. Claude Opus 5.5, Grammarly"></label>
+      <label class="f">AI tool and version<input id="x_aitool" placeholder="e.g. Gemini Notebook, Claude, Grammarly"></label>
       <label class="f">How you used it, and what you kept or changed<textarea id="x_aihow"></textarea></label>
     </div>
     <div class="exp" style="margin-top:16px">
@@ -188,7 +200,7 @@ const PROMPTS={
  obs:[['q1','"This design can tell me ___ but not ___."','Association vs. cause.'],['q2','What else could explain the association, and did the authors account for it?',''],['q3','How were exposure and outcome measured, and how could that distort results?','Self-report? One point in time? Recall of past exposure?'],['q4','Who responded or was selected, and who is missing?','For case-control: did cases and controls come from the same source population?']],
  sr:[['q1','Where did the reviewers search, and in which languages? Whose knowledge might that miss?',''],['q2','How did the reviewers rate the quality of the included studies?',''],['q3','Were the included studies similar enough to combine?','Populations, interventions, outcomes, heterogeneity.'],['q4','Do the included studies\' populations resemble mine?','Check the table of included studies.']],
  qual:[['q1','Whose voices are included, and how were participants recruited?',''],['q2','Do the researchers name their own position, assumptions or relationship to participants?',''],['q3','Are findings grounded in participants\' own words?',''],['q4','"This context resembles or differs from my population\'s in ___."','Transferability, not generalizability.']],
- kk:[['q1','Who holds this knowledge, and is it presented by its keepers or secondhand?',''],['q2','In what context, and for how long, has it been used?',''],['q3','Where does it agree or disagree with the trials?','Preparation, part used, dose, duration, who receives it.'],['q4','Is it shared with permission and attribution, or does it risk appropriation?','']]};
+ kk:[]};
 const LENSES=[['who','Who','Age, culture, language, identity, socioeconomic context'],['where','Where','Setting, access, health system, community resources'],['cond','Condition','Severity, stage, comorbidities'],['deliv','What was delivered','Feasible, affordable, acceptable for my population?'],['meas','What was measured','Do these outcomes matter to my population?'],['excl','Who was excluded','Does an exclusion raise a safety concern for my population?']];
 const SAFE=['Clear','Caution','Unknown','Avoid for some'];
 const SAFEDESC={Clear:'measured well, no group to avoid','Caution':'reported events or excluded groups that need monitoring','Unknown':'not measured in the studies, and no other source found','Avoid for some':'a group within my population should not receive it'};
@@ -244,54 +256,63 @@ const radio=(s,k,label,opts,prompt)=>`<div class="f full">${esc(label)}${prompt?
 function cardHTML(s,open){
   const kk=s.type==='kk',a=s.a,m=s.m3||{};
   const cite=(m.cite||'').trim();
-  const m3box=kk?`<div class="m3 full"><div class="grid">${ta(s,'cite','Citation','',2,'m3')}${ta(s,'caut','Cautions and contraindications in the tradition (from Module 3)','',2,'m3')}${ta(s,'vs','How traditional use compares with the trials (from Module 3)','',2,'m3')}</div></div>`
-   :`<div class="m3 full"><div class="grid">${ta(s,'cite','Citation','Your Module 3 extraction holds the study details; keep it open beside this card.',2,'m3')}</div></div>`;
-  return `<details class="src" data-uid="${s.uid}" data-kind="${kk?'kk':'res'}"${open?' open':''}>
-  <summary><span class="badge">${esc(s.id)}</span><span class="stitle">${esc(cite?cite.slice(0,90):'Add the citation')}</span><span class="vtag${a.verdict?' set':''}">${esc(a.verdict||'No verdict yet')}</span><span class="chev" aria-hidden="true">›</span></summary>
-  <div class="sbody"><p class="hint" style="margin-top:0">${esc(TYPES[s.type])}</p>
-  ${m3box}
+  const tag=kk?a.quality:a.verdict;
+  const head=`<details class="src" data-uid="${s.uid}" data-kind="${kk?'kk':'res'}"${open?' open':''}>
+  <summary><span class="badge">${esc(s.id)}</span><span class="stitle">${esc(cite?cite.slice(0,90):'Add the citation')}</span><span class="vtag${tag?' set':''}">${esc(tag||(kk?'Grounding not rated':'No verdict yet'))}</span><span class="chev" aria-hidden="true">\u203a</span></summary>
+  <div class="sbody"><p class="hint" style="margin-top:0">${esc(TYPES[s.type])}</p>`;
+  const foot=`<div class="sfoot"><button data-collapse>Done with ${esc(s.id)}</button><button class="ghost" data-del>Remove this source</button></div>
+  </div></details>`;
+  if(kk)return head+`
+  <div class="m3 full"><div class="grid">${ta(s,'cite','Citation','',2,'m3')}</div></div>
+  <fieldset><legend>Knowledge keeper card</legend><div class="grid">
+    ${ta(s,'holder','1. Holder','Who holds this knowledge, is it firsthand or secondhand, and is it shared with permission and attribution?',3)}
+    ${ta(s,'use','2. Use','What preparation, for what purpose, and for how long has it been used?',3)}
+    ${ta(s,'caut','3. Cautions','Who should avoid it or take care? Your Module 3 notes appear here if you imported them.',3,'m3')}
+    ${radio(s,'rel','4. Relationship to the trials',['Confirms','Adds to','Diverges'])}
+    ${ta(s,'vs','Where it confirms, adds to or diverges from them','Preparation, part used, dose, duration, who receives it.',3,'m3')}
+    ${radio(s,'quality','5. Grounding: how well grounded is this knowledge?',['Well grounded','Partly grounded','Thinly grounded'])}
+    ${ta(s,'qualityWhy','Because\u2026','One sentence.')}
+  </div></fieldset>`+foot;
+  return head+`
+  <div class="m3 full"><div class="grid">${ta(s,'cite','Citation','Your Module 3 extraction holds the study details; keep it open beside this card.',2,'m3')}</div></div>
   <fieldset><legend>Appraisal tool</legend><div class="grid">
-    <label class="f">Tool you used<select data-s="a" data-k="tool"><option value="">Choose…</option>${TOOLS[s.type].map(o=>`<option${a.tool===o?' selected':''}>${esc(o)}</option>`).join('')}</select></label>
+    <label class="f">Tool you used<select data-s="a" data-k="tool"><option value="">Choose\u2026</option>${TOOLS[s.type].map(o=>`<option${a.tool===o?' selected':''}>${esc(o)}</option>`).join('')}</select></label>
     <label class="f">If other, name it<input data-s="a" data-k="toolOther" value="${esc(a.toolOther||'')}"></label>
     ${ta(s,'toolRes','What did the tool show?','Overall rating or score, and the items that raised concerns. Example: "JBI RCT: 9 of 13 yes; unclear allocation concealment; 27% attrition."',3)}
-    <p class="p full" style="margin:0">Upload your completed checklist for each source to the Week 6 assignment with this workbook file.</p>
+    <p class="p full" style="margin:0">Upload your completed checklist for each study to the Week 6 assignment with this workbook file.</p>
   </div></fieldset>
-  ${kk?`<fieldset><legend>Knowledge keeper questions</legend><div class="grid">${PROMPTS.kk.map(([k,l,p])=>ta(s,k,l,p)).join('')}</div></fieldset>`:''}
-  ${kk||s.type==='qual'?'':`<fieldset><legend>Clinical meaning worksheet</legend><p class="hint" style="margin:0 0 6px">From your Module 3 key outcomes, pick the <b>2</b> most relevant to your target population. For each, look up the normal range (or the scale's range and cut-offs) and record what the study's results show.</p>
+  ${s.type==='qual'?'':`<fieldset><legend>Clinical meaning worksheet</legend><p class="hint" style="margin:0 0 6px">From your Module 3 key outcomes, pick the <b>2</b> most relevant to your target population. For each, look up the normal range (or the scale's range and cut-offs) and record what the study's results show.</p>
     ${m.nums?`<div class="m3" style="margin-bottom:8px;font-size:14px;white-space:pre-wrap"><b>Your Module 3 key outcomes</b>\n${esc(m.nums)}</div>`:''}
     <div class="mw">${[1,2].map(i=>`<div class="mrow"><input data-s="a" data-k="o${i}" placeholder="Outcome ${i}" aria-label="Outcome ${i}" value="${esc(a['o'+i]||'')}"><input data-s="a" data-k="o${i}n" placeholder="Normal range" aria-label="Outcome ${i} normal range" value="${esc(a['o'+i+'n']||'')}"><input data-s="a" data-k="o${i}r" placeholder="What the study results show" aria-label="Outcome ${i}: what the study results show" value="${esc(a['o'+i+'r']||'')}"></div>`).join('')}</div>
     <div class="grid" style="margin-top:10px">${radio(s,'mcid','Did these 2 outcomes meet their published minimal clinically important difference (MCID)?',['Both','One','Neither','No published MCID found'])}</div></fieldset>`}
-  <fieldset><legend>${kk?'Grounding':'Credibility'}</legend><div class="grid">
-    ${kk?ta(s,'practice','"In practice, this knowledge suggests ___."','What a practitioner would do differently because of this knowledge.',3):''}
-    ${radio(s,'quality',kk?'How well grounded is this knowledge?':'Overall credibility rating',kk?['Well grounded','Partly grounded','Thinly grounded']:['Strong','Moderate','Limited'])}
-    ${kk?ta(s,'qualityWhy','Because…','One sentence, anchored to your answers above.'):ta(s,'qualityWhy','Because… and would the patient notice?','Anchor your rating to your tool results, then say what a patient would notice. Example: "Moderate, because allocation was unclear. A patient\'s depression score would drop about 4 points over 12 weeks, noticeable for some but still in the mild range."',3)}
+  <fieldset><legend>Credibility</legend><div class="grid">
+    ${radio(s,'quality','Overall credibility rating',['Strong','Moderate','Limited'])}
+    ${ta(s,'qualityWhy','Because\u2026 and would the patient notice?','Anchor your rating to your tool results, then say what a patient would notice. Example: "Moderate, because allocation was unclear. A patient\'s depression score would drop about 4 points over 12 weeks, noticeable for some but still in the mild range."',3)}
   </div></fieldset>
-  <fieldset><legend>Safety</legend><div class="grid">
-    ${ta(s,'exclSpectrum','Excluded groups that overlap your population, and where each falls','For each: proceed, proceed with caution (monitoring, dose or delivery changes, referral), or avoid. Example: "Insulin users: caution. Pregnancy: avoid."',3)}
-    ${radio(s,'safety','Safety for my population, from this source',SAFE)}
-  </div></fieldset>
-  <fieldset><legend>Population trust map</legend>
-    <p class="hint" style="margin:0 0 4px">Compare this source with your target population, lens by lens.</p>
-    ${LENSES.map(([k,l,p])=>`<div class="lens"><div><b>${esc(l)}</b><small>${esc(p)}</small></div><div class="opts" role="radiogroup" aria-label="${esc(l)}">${['Close','Partial','Distant'].map(o=>`<label><input type="radio" name="${s.uid}_L_${k}" data-s="a" data-k="L_${k}" value="${o}"${a['L_'+k]===o?' checked':''}> ${o}</label>`).join('')}</div><input data-s="a" data-k="W_${k}" placeholder="Because…" aria-label="${esc(l)}: because" value="${esc(a['W_'+k]||'')}"></div>`).join('')}
-    <div class="grid" style="margin-top:10px">${ta(s,'differs','"This sample differs from my population in ___, which means ___."','')}${ta(s,'missingVoice','Whose voice is missing from this source, and how might that change what it means for your population?','')}</div>
+  <fieldset><legend>Who does this apply to?</legend>
+    <p class="hint" style="margin:0 0 4px">Rate each lens for your target population.</p>
+    ${LENSES.map(([k,l,p])=>`<div class="lens two"><div><b>${esc(l)}</b><small>${esc(p)}</small></div><div class="opts" role="radiogroup" aria-label="${esc(l)}">${['Close','Partial','Distant'].map(o=>`<label><input type="radio" name="${s.uid}_L_${k}" data-s="a" data-k="L_${k}" value="${o}"${a['L_'+k]===o?' checked':''}> ${o}</label>`).join('')}</div></div>`).join('')}
+    <div class="grid" style="margin-top:10px">
+      ${ta(s,'who','Answer once for this study','Explain each lens you rated Partial or Distant. Name any excluded group that overlaps your population (proceed, caution or avoid), and whose voice is missing.',5)}
+      ${radio(s,'safety','Safety for my population, from this source',SAFE)}
+    </div>
   </fieldset>
   <fieldset><legend>Verdict</legend><div class="grid">
     ${radio(s,'verdict','Does this source transfer to my population?',['Transfers','Transfers with adaptation',"Doesn't transfer"],'Transfers: most lenses Close, no safety concern. With adaptation: some Partial, but the core could apply if something changes. Doesn\'t transfer: key lenses Distant, or an exclusion raises a safety concern.')}
     ${ta(s,'verdictWhy',a.verdict==='Transfers'?'"I can use this source to ___."':a.verdict==="Doesn't transfer"?'"This source doesn\'t apply because ___; the gap it reveals is ___."':'"To fit my population, I would adapt ___ by ___."','',2)}
-  </div></fieldset>
-  <div class="sfoot"><button data-collapse>Done with ${esc(s.id)}</button><button class="ghost" data-del>Remove this source</button></div>
-  </div></details>`;
+  </div></fieldset>`+foot;
 }
 const order=()=>[...S.src].sort((a,b)=>(a.type==='kk')-(b.type==='kk')||a.id.localeCompare(b.id,undefined,{numeric:true}));
 function renderCards(openUid){$('#cards').innerHTML=S.src.length?order().map(s=>cardHTML(s,s.uid===openUid)).join(''):'<p class="empty">No sources yet. Import your Module 3 work above, or add a source by hand.</p>'}
 function card(el){const d=el.closest('.src');return d?S.src.find(s=>s.uid===d.dataset.uid):null}
-const isChoice=t=>t.type==='radio'||t.tagName==='SELECT';
+const isChoice=t=>t.type==='radio'||t.type==='checkbox'||t.tagName==='SELECT';
 $('#cards').addEventListener('input',e=>{if(!isChoice(e.target))onCard(e)});
 $('#cards').addEventListener('change',e=>{if(isChoice(e.target))onCard(e)});
 function onCard(e){const s=card(e.target);const k=e.target.dataset.k;if(!s||!k)return;(e.target.dataset.s==='m3'?(s.m3=s.m3||{}):s.a)[k]=e.target.value;
   if(k==='cite'){e.target.closest('.src').querySelector('.stitle').textContent=(e.target.value.trim()||'Add the citation').slice(0,90)}
   if(k==='verdict'){const y=scrollY;renderCards(s.uid);scrollTo(0,y);$(`[data-uid="${s.uid}"] [data-k=verdict]:checked`)?.focus()}
-  if(['quality','verdict','safety'].includes(k))renderDecide();save()}
+  if(k==='quality'&&s.type==='kk'){const t=e.target.closest('.src').querySelector('.vtag');t.textContent=e.target.value;t.classList.add('set')}
+  renderDecide();save()}
 let armT;
 $('#cards').addEventListener('click',e=>{const s=card(e.target);if(!s)return;
   if(e.target.closest('[data-collapse]')){const d=e.target.closest('.src');d.open=false;d.scrollIntoView({block:'nearest'});return}
@@ -306,15 +327,22 @@ function compute(){
   const usable=res.filter(s=>['Strong','Moderate'].includes(s.a.quality)&&['Transfers','Transfers with adaptation'].includes(s.a.verdict));
   const strong=usable.some(s=>s.a.quality==='Strong'),fullT=usable.some(s=>s.a.verdict==='Transfers');
   const cons=d.cons||'';
+  const GR=['Well grounded','Partly grounded','Thinly grounded'];
+  const rels=kks.map(s=>s.a.rel).filter(Boolean);
+  const know=!kks.length?'None found':rels.includes('Diverges')?'Diverge':rels.length?'Converge':'';
+  const ground=kks.map(s=>s.a.quality).filter(Boolean).sort((a,b)=>GR.indexOf(b)-GR.indexOf(a))[0]||'';
+  const rated=res.filter(s=>s.a.L_who&&s.a.L_meas);
+  const voiceSug=!rated.length?'':rated.some(s=>s.a.L_who==='Close'&&s.a.L_meas==='Close')?'Yes':rated.every(s=>s.a.L_who==='Distant'||s.a.L_meas==='Distant')?'No':'Partly';
+  const voice=d.voice||voiceSug;
   let cert='Low',why=[];
   if(usable.length>=2&&strong&&cons==='Same direction'&&fullT){cert='High';why.push(`${usable.length} usable sources, at least one Strong, findings agree, at least one transfers without adaptation`)}
   else if(usable.length>=1&&cons!=='Conflicting'){cert='Moderate';why.push(`${usable.length} usable source${usable.length>1?'s':''} (${usable.map(s=>s.id).join(', ')})${cons?`, findings ${cons.toLowerCase()}`:''}`)}
   else{why.push(usable.length?'findings conflict':'no research source is both credible (Strong or Moderate) and transferable')}
   const worst=S.src.map(s=>s.a.safety).filter(Boolean).sort((a,b)=>RANK[b]-RANK[a])[0]||'';
-  const safety=d.safety||'';
+  const safety=d.safety||worst;
   const barriers=FACT.filter(([k])=>d[k]==='Barrier').length;
   const avoidCore=d.avoidCore==='Yes',avoidSome=safety==='Avoid for some';
-  const kkCarries=d.know==='Converge'&&d.ground==='Well grounded';
+  const kkCarries=know==='Converge'&&ground==='Well grounded';
   let act,reasons=[];
   if(avoidCore){act='Develop a study concept';reasons.push('the core population falls in a group to avoid')}
   else if(cons==='Conflicting'||usable.length===0){
@@ -326,72 +354,76 @@ function compute(){
   if(safety==='Caution'||avoidSome)adds.push('Extra protections or screening: who is screened out or referred, what is monitored, and how patients are supported through adverse events, mild ones included.');
   if(safety==='Unknown')adds.push('An adverse-event monitoring and patient-support plan, because safety is unknown.');
   if(avoidSome&&d.avoidWho)adds.push(`Name who the project excludes and why: ${d.avoidWho}`);
-  if(d.voice==='No')adds.push('A community or patient input step before the project starts.');
+  if(voice==='No')adds.push('A community or patient input step before the project starts.');
   if(act==='Adapt and pilot'&&kkCarries)adds.push('Co-design with knowledge holders or community members: a partnership plan, consent and attribution, and practice-based outcome tracking.');
   const gaps={'Implement and monitor':'Implementation plan with outcome and adverse-event monitoring and a review point.','Adapt and pilot':'A small, time-limited pilot with named adaptations, and what would show it helps or harms.','Develop a study concept':'A one-page study concept (question, design type, population protections) and the IRB Gateway Form as the next step.'};
-  return {usable,cert,why,worst,act,reasons,adds,gaps:gaps[act],barriers,res,kks,kkCarries};
+  return {usable,cert,why,worst,act,reasons,adds,gaps:gaps[act],barriers,res,kks,kkCarries,safety,know,ground,voice,voiceSug};
 }
-const dRadio=(k,label,opts,prompt)=>`<div class="f">${esc(label)}${prompt?`<span class="p">${esc(prompt)}</span>`:''}<div class="opts" role="radiogroup" aria-label="${esc(label)}">${opts.map(o=>`<label><input type="radio" name="d_${k}" data-d="${k}" value="${esc(o)}"${S.d[k]===o?' checked':''}> ${esc(o)}</label>`).join('')}</div></div>`;
+const dRadio=(k,label,opts,prompt,cur=S.d[k])=>`<div class="f">${esc(label)}${prompt?`<span class="p">${esc(prompt)}</span>`:''}<div class="opts" role="radiogroup" aria-label="${esc(label)}">${opts.map(o=>`<label><input type="radio" name="d_${k}" data-d="${k}" value="${esc(o)}"${cur===o?' checked':''}> ${esc(o)}</label>`).join('')}</div></div>`;
 const dText=(k,label,prompt,rows=2)=>`<label class="f">${esc(label)}${prompt?`<span class="p">${esc(prompt)}</span>`:''}<textarea data-d="${k}" rows="${rows}">${esc(S.d[k]||'')}</textarea></label>`;
+const picks=()=>FACT.filter(([k])=>S.d[k+'_pick']).length;
+const lensNote=s=>LENSES.filter(([k])=>['Partial','Distant'].includes(s.a['L_'+k])).map(([k,l])=>`${l} (${s.a['L_'+k]})`).join(', ');
+const says=lines=>`<div class="auto cards-say">${lines.length?lines.map(esc).join('\n'):'Nothing on your cards yet.'}</div>`;
+const safetyLines=c=>[...c.res.map(s=>`${s.id}: ${s.a.safety||'safety not rated'}`),...c.kks.filter(s=>(s.m3?.caut||'').trim()).map(s=>`${s.id} cautions: ${s.m3.caut.trim()}`)];
+const voiceLines=c=>c.res.filter(s=>(s.a.who||'').trim()||lensNote(s)).map(s=>`${s.id}: ${[lensNote(s),(s.a.who||'').trim()].filter(Boolean).join('. ')}`);
+const knowLines=c=>c.kks.map(s=>`${s.id}: ${s.a.rel||'relationship not chosen'}; ${s.a.quality||'grounding not rated'}. ${(s.m3?.vs||'').trim()}`);
 function renderDecide(){
-  const c=compute(),d=S.d;
-  const dirs=c.res.map(s=>`${s.id}: ${s.m3?.dir||'direction not recorded'}`).join(' · ');
-  const kkq=c.kks.map(s=>`${s.id}: ${s.a.quality||'not rated'}`).join(' · ');
+  const c=compute(),d=S.d,n=picks();
+  const dirs=c.res.map(s=>`${s.id}: ${s.m3?.dir||'direction not recorded'}`).join(' \u00b7 ');
   $('#decide').innerHTML=`
   <div class="dp"><h3>1. Safety</h3>
-    <div class="auto">From your cards: most restrictive rating is <b>${esc(c.worst||'not yet rated')}</b>.</div>
-    ${dRadio('safety','Overall safety profile for my population',SAFE,'Clear: '+SAFEDESC.Clear+'. Caution: '+SAFEDESC.Caution+'. Unknown: '+SAFEDESC.Unknown+'. Avoid for some: '+SAFEDESC['Avoid for some']+'.')}
-    ${dText('safetyWhy','Because…','')}
+    <p class="p">From your cards:</p>${says(safetyLines(c))}
+    ${dRadio('safety','Overall safety profile for my population',SAFE,'Starts at the most restrictive rating on your study cards; change it if your judgment differs. Clear: '+SAFEDESC.Clear+'. Caution: '+SAFEDESC.Caution+'. Unknown: '+SAFEDESC.Unknown+'. Avoid for some: '+SAFEDESC['Avoid for some']+'.',c.safety)}
     ${dText('otherAE','What other source did you check to confirm known adverse events, and what did it say?','Answer once for all your studies: a safety review, monograph, adverse-event reports, or practitioner or traditional knowledge. Not measured is not the same as no harm.',3)}
-    <div class="cond${d.safety==='Avoid for some'?' on':''}">${dText('avoidWho','Who should not receive this, and why?','')}${dRadio('avoidCore','Is that group your core population?',['Yes','No'])}</div>
+    <div class="cond${c.safety==='Avoid for some'?' on':''}">${dText('avoidWho','Who should not receive this, and why?','')}${dRadio('avoidCore','Is that group your core population?',['Yes','No'])}</div>
   </div>
-  <div class="dp"><h3>2–3. Usable research and consistency</h3>
+  <div class="dp"><h3>2\u20133. Usable research and consistency</h3>
     <div class="auto">Usable research sources (Strong or Moderate credibility <i>and</i> Transfers or Transfers with adaptation): <b>${c.usable.length?esc(c.usable.map(s=>s.id).join(', ')):'none yet'}</b>.<br>Direction from Module 3: ${esc(dirs||'no research sources yet')}</div>
     ${dRadio('cons','Do the usable sources point the same way?',['Same direction','Mixed','Conflicting'])}
-    <div class="auto">Research certainty: <b>${c.cert}</b> — ${esc(c.why.join('; '))}. High is rare in CIH research; Low is the usual case and does not stop the project.</div>
+    <div class="auto">Research certainty: <b>${c.cert}</b> \u2014 ${esc(c.why.join('; '))}. High is rare in CIH research; Low is the usual case and does not stop the project.</div>
   </div>
   <div class="dp"><h3>4. Other ways of knowing</h3>
-    <div class="auto">Knowledge keeper sources: ${esc(kkq||'none yet')}</div>
-    ${dRadio('know','What do your knowledge keeper sources say, compared with the research?',['Converge','Diverge','None found'])}
-    ${dRadio('ground','How well grounded are they overall?',['Well grounded','Partly grounded','Thinly grounded'])}
-    ${dText('knowWhy','Because…','Where they agree or disagree with the trials, including preparation, dose and who receives it.')}
+    <p class="p">Carried from your knowledge keeper card. To change it, edit the card.</p>
+    <div class="auto">Compared with the research: <b>${esc(c.know||'not yet chosen')}</b>. Grounding: <b>${esc(c.ground||(c.kks.length?'not yet rated':'no knowledge keeper source'))}</b>.</div>
+    ${c.kks.length?says(knowLines(c)):''}
   </div>
   <div class="dp"><h3>5. Population voice</h3>
-    ${dRadio('voice','Does your evidence include or center your population, and do the measured outcomes match what matters to them?',['Yes','Partly','No'],'A No adds a required community or patient input step.')}
-    ${dText('voiceWhy','Because…','')}
+    <p class="p">From your study cards:</p>${says(voiceLines(c))}
+    ${dRadio('voice','Does your evidence include or center your population, and do the measured outcomes match what matters to them?',['Yes','Partly','No'],(c.voiceSug?'Suggested from your Who and What was measured ratings: '+c.voiceSug+'. Change it if your judgment differs. ':'')+'A No adds a required community or patient input step.',c.voice)}
   </div>
   <div class="dp"><h3>6. Context: barriers and facilitators</h3>
-    ${FACT.map(([k,l])=>`<div class="lens"><div><b>${esc(l)}</b></div><div class="opts" role="radiogroup" aria-label="${esc(l)}">${['Facilitator','Neutral','Barrier'].map(o=>`<label><input type="radio" name="d_${k}" data-d="${k}" value="${o}"${d[k]===o?' checked':''}> ${o}</label>`).join('')}</div><input data-d="${k}_why" placeholder="Because…" aria-label="${esc(l)}: because" value="${esc(d[k+'_why']||'')}"></div>`).join('')}
+    <p class="p">Rate all five. Then check the two that most shape your decision and write about only those.</p>
+    ${FACT.map(([k,l])=>`<div class="lens"><div><b>${esc(l)}</b></div><div class="opts" role="radiogroup" aria-label="${esc(l)}">${['Facilitator','Neutral','Barrier'].map(o=>`<label><input type="radio" name="d_${k}" data-d="${k}" value="${o}"${d[k]===o?' checked':''}> ${o}</label>`).join('')}</div><label class="pick"><input type="checkbox" data-d="${k}_pick"${d[k+'_pick']?' checked':''}${!d[k+'_pick']&&n>=2?' disabled':''}> Write about this one</label></div>${d[k+'_pick']?`<textarea data-d="${k}_why" rows="3" placeholder="How does this shape your decision?" aria-label="${esc(l)}: how it shapes the decision">${esc(d[k+'_why']||'')}</textarea>`:''}`).join('')}
   </div>
   <div class="result" id="result">
     <h3>Suggested way forward</h3>
     <div class="act">${esc(c.act)}</div>
     <div>Because ${esc(c.reasons.join('; '))}.</div>
-    <div style="margin-top:12px">${dRadio('choice','Your Next-Step Action',ACTIONS,'You may choose differently from the suggestion; if you do, explain why.')}</div>
-    <div class="cond${d.choice&&d.choice!==c.act?' on':''}">${dText('override','Why you chose a different way forward','Professional judgment counts; anchor it to your appraisal.',3)}</div>
+    <div style="margin-top:12px">${dRadio('choice','Your Next-Step Action',ACTIONS,'You may choose differently from the suggestion; if you do, say why in your paragraph.')}</div>
+    ${dText('next','Your decision in one short paragraph','"My next step is ___ because ___. What would change my mind is ___."',4)}
     <p style="margin:12px 0 0"><b>Your final project must include:</b></p>
     <ul><li>${esc(({'Implement and monitor':'Implementation plan with outcome and adverse-event monitoring and a review point.','Adapt and pilot':'A small, time-limited pilot with named adaptations, and what would show it helps or harms.','Develop a study concept':'A one-page study concept (question, design type, population protections) and the IRB Gateway Form as the next step.'})[d.choice||c.act])}</li>${c.adds.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
   </div>`;
 }
 $('#decide').addEventListener('input',e=>{if(!isChoice(e.target))onDec(e)});
 $('#decide').addEventListener('change',e=>{if(isChoice(e.target))onDec(e)});
-function onDec(e){const k=e.target.dataset.d;if(!k)return;S.d[k]=e.target.value;save();
-  if(e.target.type==='radio'){const y=scrollY;renderDecide();scrollTo(0,y);$(`#decide [name="d_${k}"][value="${CSS.escape(e.target.value)}"]`)?.focus()}}
+function onDec(e){const t=e.target,k=t.dataset.d;if(!k)return;const box=t.type==='checkbox';S.d[k]=box?(t.checked?'1':''):t.value;save();
+  if(t.type==='radio'||box){const y=scrollY;renderDecide();scrollTo(0,y);$(box?`#decide [data-d="${k}"]`:`#decide [name="d_${k}"][value="${CSS.escape(t.value)}"]`)?.focus()}}
 
 /* ---------- output ---------- */
 const val=v=>String(v||'').trim()||'—';
 function sections(){
   const c=compute(),d=S.d,out=[];
   out.push({h:'Target population and question',rows:[['Research question',S.g.g_pcrq],['Who',S.g.g_who],['Where',S.g.g_where],['Condition',S.g.g_cond],['What matters most to them',S.g.g_matters],['Safety considerations',S.g.g_safety]]});
-  out.push({h:'Next-Step Action',box:true,rows:[['Suggested way forward',c.act+' — because '+c.reasons.join('; ')],['Chosen Next-Step Action',d.choice||'Not chosen yet'],...(d.choice&&d.choice!==c.act?[['Why I chose differently',d.override]]:[]),['Research certainty',c.cert+' — '+c.why.join('; ')],['Final project must include',[({'Implement and monitor':'Implementation plan with outcome and adverse-event monitoring and a review point.','Adapt and pilot':'A small, time-limited pilot with named adaptations, and what would show it helps or harms.','Develop a study concept':'A one-page study concept (question, design type, population protections) and the IRB Gateway Form as the next step.'})[d.choice||c.act],...c.adds].map(x=>'• '+x).join('\n')]]});
-  out.push({h:'Evidence map',map:order().map(s=>[s.id,TYPES[s.type],s.a.quality||'—',s.a.safety||'—',s.a.verdict||'—'])});
-  out.push({h:'Decision points',rows:[['1. Safety profile',`${val(d.safety)}. ${d.safetyWhy||''}`],['Other source of adverse events checked (all studies)',d.otherAE],...(d.safety==='Avoid for some'?[['Who should not receive it',d.avoidWho],['Is that the core population?',d.avoidCore]]:[]),['2–3. Usable research and consistency',`Usable: ${c.usable.map(s=>s.id).join(', ')||'none'}. Findings: ${val(d.cons)}.`],['4. Other ways of knowing',`${val(d.know)}; ${val(d.ground)}. ${d.knowWhy||''}`],['5. Population voice',`${val(d.voice)}. ${d.voiceWhy||''}`],...FACT.map(([k,l])=>[`6. ${l}`,`${val(d[k])}. ${d[k+'_why']||''}`])]});
-  order().forEach(s=>{const a=s.a,m=s.m3||{},kk=s.type==='kk';const rows=[['Citation',m.cite],['Appraisal tool',a.tool==='Other'?a.toolOther:a.tool],['What the tool showed',a.toolRes],...(kk?PROMPTS.kk.map(([k,l])=>[l,a[k]]):[])];
-    if(!kk&&s.type!=='qual'){[1,2].forEach(i=>{if(a['o'+i]||a['o'+i+'n']||a['o'+i+'r'])rows.push([`Outcome ${i}: ${a['o'+i]||''}`,`Normal range: ${val(a['o'+i+'n'])}\nWhat the study results show: ${val(a['o'+i+'r'])}`])});rows.push(['Met published MCID?',a.mcid])}
-    if(kk)rows.push(['In practice, this knowledge suggests',a.practice]);
-    rows.push([kk?'Grounding':'Overall credibility (and would the patient notice?)',`${val(a.quality)}. ${a.qualityWhy||''}`],['Excluded groups: proceed, caution or avoid',a.exclSpectrum]);
-    rows.push(['Safety for my population',a.safety],...LENSES.map(([k,l])=>[`Trust map: ${l}`,`${val(a['L_'+k])}. ${a['W_'+k]||''}`]),['How this sample differs from my population',a.differs],['Whose voice is missing',a.missingVoice],['Verdict',`${val(a.verdict)}. ${a.verdictWhy||''}`]);
-    out.push({h:`${s.id} · ${TYPES[s.type]}`,rows})});
+  out.push({h:'Next-Step Action',box:true,rows:[['Suggested way forward',c.act+' — because '+c.reasons.join('; ')],['Chosen Next-Step Action',d.choice||'Not chosen yet'],['My decision',d.next],['Research certainty',c.cert+' — '+c.why.join('; ')],['Final project must include',[({'Implement and monitor':'Implementation plan with outcome and adverse-event monitoring and a review point.','Adapt and pilot':'A small, time-limited pilot with named adaptations, and what would show it helps or harms.','Develop a study concept':'A one-page study concept (question, design type, population protections) and the IRB Gateway Form as the next step.'})[d.choice||c.act],...c.adds].map(x=>'• '+x).join('\n')]]});
+  out.push({h:'Evidence map',map:order().map(s=>[s.id,TYPES[s.type],s.a.quality||'—',s.type==='kk'?'—':s.a.safety||'—',(s.type==='kk'?s.a.rel:s.a.verdict)||'—'])});
+  out.push({h:'Decision points',rows:[['1. Safety profile',[val(c.safety),...safetyLines(c)].join('\n')],['Other source of adverse events checked (all studies)',d.otherAE],...(c.safety==='Avoid for some'?[['Who should not receive it',d.avoidWho],['Is that the core population?',d.avoidCore]]:[]),['2\u20133. Usable research and consistency',`Usable: ${c.usable.map(s=>s.id).join(', ')||'none'}. Findings: ${val(d.cons)}.`],['4. Other ways of knowing',[`${val(c.know)}; ${val(c.ground)}.`,...knowLines(c)].join('\n')],['5. Population voice',[val(c.voice),...voiceLines(c)].join('\n')],...FACT.map(([k,l])=>[`6. ${l}`,`${val(d[k])}.${d[k+'_pick']?' '+(d[k+'_why']||''):''}`])]});
+  order().forEach(s=>{const a=s.a,m=s.m3||{};
+    if(s.type==='kk'){out.push({h:`${s.id} \u00b7 ${TYPES.kk}`,rows:[['Citation',m.cite],['Holder',a.holder],['Use',a.use],['Cautions',m.caut],['Relationship to the trials',`${val(a.rel)}. ${m.vs||''}`],['Grounding',`${val(a.quality)}. ${a.qualityWhy||''}`]]});return}
+    const rows=[['Citation',m.cite],['Appraisal tool',a.tool==='Other'?a.toolOther:a.tool],['What the tool showed',a.toolRes]];
+    if(s.type!=='qual'){[1,2].forEach(i=>{if(a['o'+i]||a['o'+i+'n']||a['o'+i+'r'])rows.push([`Outcome ${i}: ${a['o'+i]||''}`,`Normal range: ${val(a['o'+i+'n'])}\nWhat the study results show: ${val(a['o'+i+'r'])}`])});rows.push(['Met published MCID?',a.mcid])}
+    rows.push(['Overall credibility (and would the patient notice?)',`${val(a.quality)}. ${a.qualityWhy||''}`],['Trust map',LENSES.map(([k,l])=>`${l}: ${val(a['L_'+k])}`).join('\n')],['Who does this apply to?',a.who],['Safety for my population',a.safety],['Verdict',`${val(a.verdict)}. ${a.verdictWhy||''}`]);
+    out.push({h:`${s.id} \u00b7 ${TYPES[s.type]}`,rows})});
   const x=S.x;
   out.push({h:'Improvement from Module 3 feedback',rows:[['Improvement',x.x_imp1]]});
   out.push({h:'Process reflection',rows:[['Question',x.x_rq?`${x.x_rq}: ${RQ[x.x_rq]}`:''],['Reflection',x.x_refl]]});
@@ -400,15 +432,19 @@ function sections(){
 }
 function buildReport(){
   const t=rows=>`<table>${rows.map(([a,b])=>`<tr><th>${esc(a)}</th><td>${esc(val(b)).replace(/\n/g,'<br>')}</td></tr>`).join('')}</table>`;
-  $('#report').innerHTML=`<h1>INHS 710 · Module 4 Week 6 Evidence-to-Decision</h1><p>${esc(S.g.g_name||'')} · ${esc(S.g.g_date||today())}</p>`+sections().map(s=>s.map?`<h2>${esc(s.h)}</h2><table><tr><th style="width:auto">ID</th><th style="width:auto">Type</th><th style="width:auto">Credibility</th><th style="width:auto">Safety</th><th style="width:auto">Verdict</th></tr>${s.map.map(r=>`<tr>${r.map(x=>`<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</table>`:`<h2>${esc(s.h)}</h2>${s.box?'<div class="box">':''}${t(s.rows)}${s.box?'</div>':''}`).join('');
+  $('#report').innerHTML=`<h1>INHS 710 · Module 4 Week 6 Evidence-to-Decision</h1><p>${esc(S.g.g_name||'')} · ${esc(S.g.g_date||today())}</p>`+sections().map(s=>s.map?`<h2>${esc(s.h)}</h2><table><tr><th style="width:auto">ID</th><th style="width:auto">Type</th><th style="width:auto">Credibility or grounding</th><th style="width:auto">Safety</th><th style="width:auto">Verdict or relationship</th></tr>${s.map.map(r=>`<tr>${r.map(x=>`<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</table>`:`<h2>${esc(s.h)}</h2>${s.box?'<div class="box">':''}${t(s.rows)}${s.box?'</div>':''}`).join('');
 }
 addEventListener('beforeprint',buildReport);
 function checkMissing(){const m=[],c=compute();
   if(!S.src.length)m.push('Add your sources.');
-  S.src.forEach(s=>{const a=s.a,miss=[];if(!a.tool)miss.push('appraisal tool');if(!a.toolRes)miss.push('tool result');if(!a.quality)miss.push(s.type==='kk'?'grounding':'credibility');if(s.type!=='kk'&&s.type!=='qual'&&(!a.o1||!a.o2||!a.mcid))miss.push('clinical meaning worksheet');if(!a.safety)miss.push('safety');if(LENSES.some(([k])=>!a['L_'+k]))miss.push('trust map');if(!a.verdict)miss.push('verdict');if(miss.length)m.push(`${s.id}: ${miss.join(', ')} missing.`)});
-  if(!S.d.safety)m.push('Decision 1: choose a safety profile.');if(!S.d.otherAE)m.push('Decision 1: record the other source of adverse events you checked.');
-  if(!S.d.cons)m.push('Decision 2–3: choose whether findings agree.');if(!S.d.know)m.push('Decision 4: answer other ways of knowing.');if(!S.d.voice)m.push('Decision 5: answer population voice.');if(FACT.some(([k])=>!S.d[k]))m.push('Decision 6: rate all five context factors.');
-  if(!S.d.choice)m.push('Choose your Next-Step Action.');else if(S.d.choice!==c.act&&!S.d.override)m.push('Explain why you chose a different way forward.');
+  S.src.forEach(s=>{const a=s.a,m3=s.m3||{},miss=[];
+    if(s.type==='kk'){if(!a.holder)miss.push('holder');if(!a.use)miss.push('use');if(!m3.caut)miss.push('cautions');if(!a.rel||!m3.vs)miss.push('relationship to the trials');if(!a.quality||!a.qualityWhy)miss.push('grounding')}
+    else{if(!a.tool)miss.push('appraisal tool');if(!a.toolRes)miss.push('tool result');if(!a.quality)miss.push('credibility');if(s.type!=='qual'&&(!a.o1||!a.o2||!a.mcid))miss.push('clinical meaning worksheet');if(LENSES.some(([k])=>!a['L_'+k]))miss.push('trust map');if(lensNote(s)&&!a.who)miss.push('who this applies to');if(!a.safety)miss.push('safety');if(!a.verdict)miss.push('verdict')}
+    if(miss.length)m.push(`${s.id}: ${miss.join(', ')} missing.`)});
+  if(!c.safety)m.push('Decision 1: choose a safety profile.');if(!S.d.otherAE)m.push('Decision 1: record the other source of adverse events you checked.');
+  if(!S.d.cons)m.push('Decision 2\u20133: choose whether findings agree.');if(!c.voice)m.push('Decision 5: answer population voice.');if(FACT.some(([k])=>!S.d[k]))m.push('Decision 6: rate all five context factors.');
+  if(picks()!==2||FACT.some(([k])=>S.d[k+'_pick']&&!S.d[k+'_why']))m.push('Decision 6: check two context factors and write about each.');
+  if(!S.d.choice)m.push('Choose your Next-Step Action.');if(!S.d.next)m.push('Write your decision paragraph.');
   const n=wc(S.x.x_refl);if(n<100||n>200)m.push(`Process reflection: ${n} words (aim for 100–200).`);if(!S.x.x_ai)m.push('Complete the AI transparency statement.');
   $('#missing').innerHTML=m.map(x=>`<li>${esc(x)}</li>`).join('');return m}
 function fname(ext){return `INHS710_Module4_Week6_EtD_${(S.g.g_name||'student').trim().replace(/[^\w-]+/g,'_')}.${ext}`}
@@ -419,7 +455,7 @@ async function makeDocx(){
   const cell=(t,head,w)=>new D.TableCell({width:{size:w,type:D.WidthType.PERCENTAGE},shading:head?{fill:'EEF3FA'}:undefined,children:P(t,{bold:!!head})});
   const kids=[new D.Paragraph({heading:D.HeadingLevel.HEADING_1,children:[new D.TextRun('INHS 710 · Module 4 Week 6 Evidence-to-Decision')]}),...P(`${S.g.g_name||''} · ${S.g.g_date||today()}`)];
   sections().forEach(s=>{kids.push(new D.Paragraph({heading:D.HeadingLevel.HEADING_2,spacing:{before:300},children:[new D.TextRun(s.h)]}));
-    if(s.map)kids.push(new D.Table({width:{size:100,type:D.WidthType.PERCENTAGE},rows:[['ID','Type','Credibility','Safety','Verdict'],...s.map].map((r,i)=>new D.TableRow({children:r.map(x=>cell(x,i===0,20))}))}));
+    if(s.map)kids.push(new D.Table({width:{size:100,type:D.WidthType.PERCENTAGE},rows:[['ID','Type','Credibility or grounding','Safety','Verdict or relationship'],...s.map].map((r,i)=>new D.TableRow({children:r.map(x=>cell(x,i===0,20))}))}));
     else kids.push(new D.Table({width:{size:100,type:D.WidthType.PERCENTAGE},rows:s.rows.map(([a,b])=>new D.TableRow({cantSplit:true,children:[cell(a,true,34),cell(val(b),false,66)]}))}))});
   return D.Packer.toBlob(new D.Document({styles:{default:{document:{run:{font:'Calibri'}}}},sections:[{children:kids}]}));
 }
@@ -435,6 +471,21 @@ function migrate(){const found=[S.d.otherAE];
   S.src.forEach(s=>{const a=s.a;found.push(a.otherAE);delete a.otherAE;
     if(a.mcid){a.mcid={'All key outcomes':'Both','Some':'One','None':'Neither'}[a.mcid]||a.mcid}
     if(s.type!=='kk'&&a.practice){a.qualityWhy=[a.qualityWhy,a.practice].filter(Boolean).join(' ');delete a.practice}});
+  const join=x=>[...new Set(x.map(v=>String(v||'').trim()).filter(Boolean))].join('\n');
+  S.src.forEach(s=>{const a=s.a,m=s.m3=s.m3||{};
+    if(s.type==='kk'){
+      const h=join([a.holder,a.q1,a.q4]);if(h)a.holder=h;
+      const use=join([a.use,a.q2,a.practice]);if(use)a.use=use;
+      const caut=join([m.caut,a.exclSpectrum]);if(caut)m.caut=caut;
+      const vs=join([m.vs,a.q3]);if(vs)m.vs=vs;
+      Object.keys(a).filter(k=>/^(q\d|practice|exclSpectrum|differs|missingVoice|verdict|verdictWhy|safety|tool|toolOther|toolRes|[LW]_\w+)$/.test(k)).forEach(k=>delete a[k]);
+    }else{
+      const old=join([a.differs,a.missingVoice,a.exclSpectrum,...LENSES.map(([k,l])=>a['W_'+k]?`${l}: ${a['W_'+k]}`:'')]);
+      if(old)a.who=join([a.who,old]);
+      ['differs','missingVoice','exclSpectrum',...LENSES.map(([k])=>'W_'+k)].forEach(k=>delete a[k]);
+    }});
+  if(S.d.override){S.d.next=join([S.d.next,S.d.override]);delete S.d.override}
+  if(!FACT.some(([k])=>S.d[k+'_pick']))FACT.filter(([k])=>S.d[k+'_why']).sort(([a],[b])=>(S.d[b]==='Barrier')-(S.d[a]==='Barrier')).slice(0,2).forEach(([k])=>S.d[k+'_pick']='1');
   const u=[...new Set(found.map(x=>String(x||'').trim()).filter(Boolean))];if(u.length)S.d.otherAE=u.join('\n')}
 function boot(){migrate();fillG();fillX();renderCards();renderDecide()}
 $('#newTab').href=location.href.split('#')[0];
